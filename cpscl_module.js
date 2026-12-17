@@ -51,6 +51,7 @@
     /* ==========================================================
        ১. ফায়ারবেস রিয়েল-টাইম ডাটাবেজ সংযোগ
        ========================================================== */
+    window.cpsclSyncStudents = initFirebaseSync;
     async function initFirebaseSync() {
         try {
             const { initializeApp, getApps } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js");
@@ -68,7 +69,7 @@
             };
 
             const existingApps = getApps();
-            const app = existingApps.length > 0 ? existingApps[0] : initializeApp(firebaseConfig, "CPSCL_CLOUD_APP");
+            const app = existingApps.find(a => a.name === "[DEFAULT]") || (existingApps.length > 0 ? existingApps[0] : initializeApp(firebaseConfig, "CPSCL_CLOUD_APP"));
             
             dbInstance = getDatabase(app);
             dbRefFunc = ref;
@@ -818,12 +819,77 @@
     };
 
     window.printCPSCLCertificate = function () {
-        const name = document.getElementById('prevName').innerText;
-        const roll = document.getElementById('prevRoll').innerText;
+        const nameEl = document.getElementById('prevName');
+        const rollEl = document.getElementById('prevRoll');
+        const name = nameEl ? nameEl.innerText : '';
+        const roll = rollEl ? rollEl.innerText : '';
         if (typeof window.logUserActivity === 'function') {
             window.logUserActivity("CERTIFICATE_PRINT", `Certificate printed for (${name}, Roll: ${roll})`);
         }
-        window.print();
+
+        const printArea = document.getElementById('cpsclPrintArea');
+        if (!printArea) { window.print(); return; }
+
+        let frame = document.getElementById('cpscl_print_frame');
+        if (!frame) {
+            frame = document.createElement('iframe');
+            frame.id = 'cpscl_print_frame';
+            frame.style.position = 'fixed';
+            frame.style.right = '0';
+            frame.style.bottom = '0';
+            frame.style.width = '0';
+            frame.style.height = '0';
+            frame.style.border = '0';
+            document.body.appendChild(frame);
+        }
+
+        const styles = Array.from(document.querySelectorAll('style, link[rel="stylesheet"]'))
+            .map(el => el.outerHTML).join('\n');
+
+        const doc = frame.contentWindow.document;
+        doc.open();
+        doc.write(`<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Certificate - ${name}</title>
+    ${styles}
+    <style>
+        @page { size: A4 landscape !important; margin: 0mm !important; }
+        html, body {
+            width: 297mm !important;
+            height: 210mm !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            background: #ffffff !important;
+            overflow: visible !important;
+        }
+        #cpsclPrintArea {
+            visibility: visible !important;
+            position: relative !important;
+            left: 0 !important;
+            top: 0 !important;
+            width: 297mm !important;
+            height: 210mm !important;
+            max-height: 210mm !important;
+            margin: 0 !important;
+            box-shadow: none !important;
+            box-sizing: border-box !important;
+            page-break-after: avoid !important;
+            break-after: avoid !important;
+        }
+    </style>
+</head>
+<body>
+    ${printArea.outerHTML}
+</body>
+</html>`);
+        doc.close();
+
+        setTimeout(() => {
+            frame.contentWindow.focus();
+            frame.contentWindow.print();
+        }, 350);
     };
 
     window.downloadSampleExcel = function () {
@@ -1007,3 +1073,4 @@
         initFirebaseSync();
     }
 })();
+
