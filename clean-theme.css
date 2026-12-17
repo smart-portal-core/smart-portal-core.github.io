@@ -1,0 +1,323 @@
+﻿/* ==========================================================================
+   MOUSUMI COMPUTER - DASHBOARD ONLY WELCOME TITLE (ENGLISH & MINIMAL)
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
+
+:root {
+    --primary: #0284c7;
+    --primary-soft: #e0f2fe;
+    --sidebar-bg: #f8fafc;
+    --main-bg: #edf2f7;
+    --card-bg: #ffffff;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    --border-card: #e2e8f0;
+    --radius-card: 16px;
+    --shadow-soft: 0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 2px 6px -1px rgba(15, 23, 42, 0.03);
+    --shadow-hover: 0 12px 28px -4px rgba(15, 23, 42, 0.09);
+}
+
+/* গ্লোবাল ফন্ট ও আইকন ফিক্স */
+body, h1, h2, h3, h4, span, div, table, input, button, a {
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
+}
+
+.fa, .fas, .fa-solid, .far, .fa-regular, .fab, .fa-brands, [class^="fa-"], [class*=" fa-"] {
+    font-family: "Font Awesome 6 Free", "FontAwesome" !important;
+    font-style: normal !important;
+    font-variant: normal !important;
+    text-rendering: auto !important;
+    -webkit-font-smoothing: antialiased !important;
+}
+
+body {
+    background-color: var(--main-bg) !important;
+    color: var(--text-main) !important;
+}
+
+/* ---------------- ১. সাইডবার ---------------- */
+/* .sidebar background override removed -> managed by cpscl_core/sidebar.css */
+
+/* Brand logo and menu header styles moved to cpscl_core/sidebar.css */
+
+/* Legacy menu & submenu styles removed -> now centrally managed by cpscl_core/sidebar.css */
+
+/* ---------------- ২. টপ ন্যাভবার ও ড্যাশবোর্ড স্পেসিফিক টাইটেল ---------------- */
+.top-navbar {
+    background: #ffffff !important;
+    border-bottom: 1.5px solid #e2e8f0 !important;
+    padding: 12px 28px !important;
+}
+
+.top-navbar .navbar-left {
+    display: flex !important;
+    align-items: center !important;
+    gap: 14px !important;
+    flex: 1 !important;
+}
+
+#top-title {
+    background: #f0fdf4 !important;
+    color: #166534 !important;
+    border: 1px solid #bbf7d0 !important;
+    padding: 6px 16px !important;
+    border-radius: 20px !important;
+    font-size: 0.82rem !important;
+    font-weight: 700 !important;
+}
+
+/* আগের স্ট্যাটিক নাম মুছে ফেলা হলো */
+.top-navbar .navbar-left::after {
+    display: none !important;
+}
+
+/* ---------------- ৩. শুধুমাত্র DASHBOARD ভিউতে ওয়েলকাম বার্তা ---------------- */
+#dashboard-view::before {
+    content: "👋 Welcome, Mousumi Computer & Photocopy";
+    display: block;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.3px;
+    margin-bottom: 18px;
+    padding: 4px 2px;
+}
+
+/* ---------------- ৪. হিরো ব্যানার (Total Net Balance) ---------------- */
+.fintech-hero-card {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-left: 5px solid var(--primary) !important;
+    border-radius: var(--radius-card) !important;
+    padding: 22px 28px !important;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.03) !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    margin-bottom: 22px !important;
+}
+
+.fintech-hero-card h3 {
+    font-size: 1.05rem !important;
+    font-weight: 800 !important;
+    color: #0f172a !important;
+    margin-bottom: 3px !important;
+}
+
+.fintech-hero-card h3::after {
+    content: "Realtime synchronized business valuation";
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    margin-top: 2px;
+}
+
+.fintech-hero-card .hero-amount {
+    font-size: 2.1rem !important;
+    font-weight: 800 !important;
+    color: #0369a1 !important;
+    letter-spacing: -0.6px !important;
+}
+
+/* ---------------- ৫. ড্যাশবোর্ড কার্ডস ---------------- */
+.summary-grid {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)) !important;
+    gap: 16px !important;
+}
+
+.fintech-card {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: var(--radius-card) !important;
+    padding: 20px 22px !important;
+    box-shadow: var(--shadow-soft) !important;
+    position: relative !important;
+    overflow: hidden !important;
+    min-height: 115px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.fintech-card:hover {
+    transform: translateY(-3px) !important;
+    box-shadow: var(--shadow-hover) !important;
+    border-color: #cbd5e1 !important;
+}
+
+.fintech-card::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3.5px;
+    background: #0284c7;
+}
+
+.fintech-card h4 {
+    font-size: 0.8rem !important;
+    font-weight: 700 !important;
+    color: #64748b !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.4px !important;
+    margin: 0 !important;
+}
+
+.fintech-card .amount {
+    font-size: 1.55rem !important;
+    font-weight: 800 !important;
+    color: #0f172a !important;
+    letter-spacing: -0.5px !important;
+    margin-top: 14px !important;
+}
+
+.card-icon {
+    position: absolute !important;
+    top: 16px !important;
+    right: 18px !important;
+    width: 38px !important;
+    height: 38px !important;
+    border-radius: 10px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 1.05rem !important;
+    background: #f1f5f9 !important;
+    color: #0284c7 !important;
+    border: 1px solid #e2e8f0 !important;
+}
+
+/* কাস্টমার পাওনা (লালচে অ্যাকসেন্ট) */
+.fintech-card:has(.amount[style*="color: rgb(225, 29, 72)"]),
+.fintech-card:has(.amount[style*="color: #e11d48"]) {
+    border-left: 4px solid #ef4444 !important;
+}
+.fintech-card:has(.amount[style*="color: rgb(225, 29, 72)"])::after,
+.fintech-card:has(.amount[style*="color: #e11d48"])::after {
+    background: #ef4444 !important;
+}
+.fintech-card:has(.amount[style*="color: rgb(225, 29, 72)"]) .card-icon,
+.fintech-card:has(.amount[style*="color: #e11d48"]) .card-icon {
+    background: #fee2e2 !important;
+    color: #dc2626 !important;
+    border-color: #fca5a5 !important;
+}
+
+/* ক্যাশ ইনভেন্টরি (সবুজ অ্যাকসেন্ট) */
+.fintech-card:has(.amount[style*="color: rgb(21, 128, 61)"]),
+.fintech-card:has(.amount[style*="color: #15803d"]) {
+    border-left: 4px solid #10b981 !important;
+}
+.fintech-card:has(.amount[style*="color: rgb(21, 128, 61)"])::after,
+.fintech-card:has(.amount[style*="color: #15803d"])::after {
+    background: #10b981 !important;
+}
+.fintech-card:has(.amount[style*="color: rgb(21, 128, 61)"]) .card-icon,
+.fintech-card:has(.amount[style*="color: #15803d"]) .card-icon {
+    background: #dcfce7 !important;
+    color: #15803d !important;
+    border-color: #86efac !important;
+}
+
+/* কার্ড ইনভেন্টরি স্টক (হলুদ অ্যাকসেন্ট) */
+.fintech-card:has(.amount[style*="color: rgb(180, 83, 9)"]),
+.fintech-card:has(.amount[style*="color: #b45309"]) {
+    border-left: 4px solid #f59e0b !important;
+}
+.fintech-card:has(.amount[style*="color: rgb(180, 83, 9)"])::after,
+.fintech-card:has(.amount[style*="color: #b45309"])::after {
+    background: #f59e0b !important;
+}
+.fintech-card:has(.amount[style*="color: rgb(180, 83, 9)"]) .card-icon,
+.fintech-card:has(.amount[style*="color: #b45309"]) .card-icon {
+    background: #fef3c7 !important;
+    color: #b45309 !important;
+    border-color: #fde68a !important;
+}
+
+
+/* ==========================================================================
+   ৬. ইনডিপেন্ডেন্ট ডুয়াল স্ক্রল আর্কিটেকচার (INDEPENDENT DUAL-SCROLL)
+   ========================================================================== */
+
+/* উইন্ডোর গ্লোবাল স্ক্রল লক (ল্যাপটপ ও ডেস্কটপ ভিউতে) */
+@media screen and (min-width: 901px) {
+    html, body {
+        height: 100vh !important;
+        max-height: 100vh !important;
+        overflow: hidden !important;
+    }
+
+    #dashboard-section {
+        height: 100vh !important;
+        overflow: hidden !important;
+    }
+
+    .dashboard-layout {
+        height: 100vh !important;
+        max-height: 100vh !important;
+        overflow: hidden !important;
+    }
+
+    /* সাইডবার: স্বাধীন স্ক্রলিং */
+    /* .sidebar scroll override removed -> managed by cpscl_core/sidebar.css */
+
+    /* মূল ড্যাশবোর্ড বডি: স্বাধীন স্ক্রলিং */
+    .main-wrapper {
+        height: 100vh !important;
+        max-height: 100vh !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        display: flex !important;
+        flex-direction: column !important;
+    }
+
+    /* টপ ন্যাভবার উপরে ফিক্সড আটকে থাকবে */
+    .top-navbar {
+        position: sticky !important;
+        top: 0 !important;
+        z-index: 99 !important;
+    }
+}
+
+/* আধুনিক স্লিম ও দৃষ্টিনন্দন স্ক্রলবার (Chrome, Edge, Safari) */
+.main-wrapper::-webkit-scrollbar {
+    width: 6px;
+}
+
+.main-wrapper::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+
+
+
+
+.main-wrapper::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 10px;
+}
+
+.main-wrapper::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+/* Firefox স্ক্রলবার সাপোর্ট */
+.main-wrapper {
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+}
+
+/* প্রিন্ট করার সময় কোনো স্ক্রলবার বা হাইট সমস্যা যেন না হয় */
+@media print {
+    html, body, #dashboard-section, .dashboard-layout, .main-wrapper {
+        height: auto !important;
+        overflow: visible !important;
+    }
+}

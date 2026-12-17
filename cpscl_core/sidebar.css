@@ -1,0 +1,158 @@
+﻿/* ==========================================================================
+   CPSCL UNIFIED SIDEBAR (পুরো প্রজেক্টের একমাত্র সাইডবার ডিজাইন ফাইল)
+   ========================================================================== */
+
+:root {
+    --cpscl-primary: #059669;
+    --cpscl-primary-dark: #047857;
+    --cpscl-primary-light: #ecfdf5;
+    --cpscl-hover-bg: #f1f5f9;
+    --cpscl-text-main: #334155;
+    --cpscl-text-muted: #475569;
+    --cpscl-border: #e2e8f0;
+}
+
+.sidebar, .sidebar a, .sidebar span, .sidebar h3, .sidebar li, .sidebar div {
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', Arial, sans-serif !important;
+}
+
+.sidebar {
+    width: 265px !important;
+    min-width: 265px !important;
+    background-color: #ffffff !important;
+    border-right: 1px solid var(--cpscl-border) !important;
+    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.02) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100vh !important;
+    max-height: 100vh !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    padding: 14px 0 !important;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    z-index: 100 !important;
+}
+
+.sidebar.collapsed { margin-left: -265px !important; }
+
+.brand-logo {
+    display: flex !important; align-items: center !important; gap: 12px !important;
+    padding: 10px 12px !important; margin: 2px 14px 16px 14px !important;
+    background: #ffffff !important; border: 1px solid var(--cpscl-border) !important;
+    border-radius: 12px !important; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.02) !important;
+}
+
+.brand-logo-img-wrapper {
+    width: 38px; height: 38px; border-radius: 10px; padding: 2px;
+    background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+
+.brand-logo img { width: 100%; height: 100%; border-radius: 8px; object-fit: cover; background: #ffffff; }
+.brand-text h3 { font-size: 1rem !important; font-weight: 700 !important; color: #0f172a !important; margin: 0 !important; }
+.brand-text span { font-size: 0.7rem !important; color: var(--cpscl-primary) !important; font-weight: 700 !important; text-transform: uppercase !important; letter-spacing: 0.5px !important; }
+
+.menu-list { list-style: none !important; padding: 0 !important; margin: 0 !important; display: flex !important; flex-direction: column !important; gap: 2px !important; }
+.menu-list::before { content: "MAIN MENU"; display: block; font-size: 0.68rem; font-weight: 700; color: #64748b; letter-spacing: 0.8px; padding: 8px 20px; }
+
+/* সাধারণ মেনু ও প্যারেন্ট মেনু */
+.menu-item { list-style: none !important; }
+.menu-item > a, .menu-item > a span { color: var(--cpscl-text-main) !important; }
+.menu-item > a {
+    display: flex !important; align-items: center !important; justify-content: space-between !important;
+    padding: 10px 20px !important; text-decoration: none !important; border-radius: 0 !important;
+    font-weight: 500 !important; font-size: 0.85rem !important; cursor: pointer !important; user-select: none !important;
+    border-left: 3.5px solid transparent !important; background: transparent !important; transition: all 0.18s ease !important;
+}
+.menu-item > a .menu-link-inner { display: flex !important; align-items: center !important; gap: 12px !important; }
+.menu-item > a .menu-link-inner i, .menu-item > a .menu-link-inner svg { font-size: 0.95rem !important; width: 18px !important; text-align: center !important; color: #475569 !important; flex-shrink: 0 !important; }
+
+.menu-item > a:hover { background-color: var(--cpscl-hover-bg) !important; color: var(--cpscl-primary) !important; padding-left: 24px !important; }
+.menu-item > a:hover span, .menu-item > a:hover .menu-link-inner i { color: var(--cpscl-primary) !important; }
+.menu-item.open > a, .menu-item.open > a span, .menu-item.open > a .menu-link-inner i { color: var(--cpscl-primary-dark) !important; font-weight: 600 !important; background: transparent !important; }
+
+.chevron-icon { transition: transform 0.25s ease !important; font-size: 0.72rem !important; color: #64748b !important; flex-shrink: 0 !important; }
+.menu-item.open > a .chevron-icon { transform: rotate(180deg) !important; color: var(--cpscl-primary-dark) !important; }
+
+/* সাব-মেনু */
+.submenu-list { list-style: none !important; display: none; padding: 4px 0 !important; margin: 0 !important; background: #fafcff !important; flex-direction: column !important; gap: 1px !important; }
+.submenu-list.show, .menu-item.open > .submenu-list { display: flex !important; }
+.submenu-item { list-style: none !important; }
+.submenu-item a i, .submenu-item a svg { display: none !important; }
+.submenu-item > a, .submenu-item a {
+    display: flex !important; align-items: center !important; justify-content: flex-start !important;
+    padding: 8.5px 20px 8.5px 46px !important; font-size: 0.83rem !important; color: var(--cpscl-text-muted) !important;
+    text-decoration: none !important; font-weight: 500 !important; border-radius: 0 !important;
+    border-left: 3.5px solid transparent !important; background: transparent !important; cursor: pointer !important; transition: all 0.18s ease !important;
+}
+.submenu-item a span { display: inline-flex !important; align-items: center !important; color: inherit !important; font-weight: inherit !important; }
+.submenu-item a:hover { color: var(--cpscl-primary) !important; background: var(--cpscl-hover-bg) !important; padding-left: 50px !important; }
+
+/* CPSCL / TRUST মডিউল */
+.trust-section-label { font-size: 0.68rem !important; font-weight: 700 !important; color: #64748b !important; text-transform: uppercase !important; letter-spacing: 0.8px !important; padding: 16px 20px 8px 20px !important; display: block !important; }
+.trust-module-wrapper { margin: 2px 0 !important; list-style: none !important; position: relative; border-left: none !important; }
+.trust-module-wrapper.expanded { border-left: none !important; }
+
+.trust-parent-btn {
+    display: flex !important; align-items: center !important; justify-content: space-between !important;
+    padding: 10px 20px !important; font-size: 0.85rem !important; font-weight: 500 !important;
+    color: var(--cpscl-text-main) !important; text-decoration: none !important; border-radius: 0 !important;
+    background: transparent !important; border-left: 3.5px solid transparent !important; cursor: pointer !important; transition: all 0.18s ease !important;
+}
+.trust-parent-left { display: flex !important; align-items: center !important; gap: 12px !important; }
+.trust-parent-left i { font-size: 0.95rem !important; width: 18px !important; text-align: center !important; color: #475569 !important; transition: color 0.18s ease !important; }
+.trust-parent-btn .chevron-arrow { font-size: 0.72rem !important; color: #64748b !important; transition: transform 0.25s ease !important; }
+.trust-module-wrapper.expanded .chevron-arrow { transform: rotate(180deg) !important; color: var(--cpscl-primary-dark) !important; }
+
+.trust-parent-btn:hover { background-color: var(--cpscl-hover-bg) !important; color: var(--cpscl-primary) !important; padding-left: 24px !important; }
+.trust-parent-btn:hover span, .trust-parent-btn:hover .trust-parent-left i { color: var(--cpscl-primary) !important; }
+.trust-module-wrapper.expanded .trust-parent-btn,
+.trust-module-wrapper.expanded .trust-parent-btn span,
+.trust-module-wrapper.expanded .trust-parent-left i { background-color: transparent !important; color: var(--cpscl-primary-dark) !important; font-weight: 600 !important; }
+
+.trust-submenu-box { list-style: none !important; margin: 0 !important; background-color: #fafcff !important; padding: 4px 0 !important; display: none !important; flex-direction: column !important; gap: 1px !important; }
+.trust-module-wrapper.expanded .trust-submenu-box { display: flex !important; }
+.trust-sub-indicator { display: none !important; }
+
+.trust-sub-link {
+    display: flex !important; align-items: center !important; justify-content: flex-start !important;
+    padding: 8.5px 20px 8.5px 46px !important; font-size: 0.83rem !important; color: var(--cpscl-text-muted) !important;
+    font-weight: 500 !important; text-decoration: none !important; border-radius: 0 !important;
+    border-left: 3.5px solid transparent !important; background: transparent !important; cursor: pointer !important; transition: all 0.18s ease !important;
+}
+.trust-sub-link span { color: inherit !important; font-weight: inherit !important; }
+.trust-sub-link:hover { color: var(--cpscl-primary) !important; background-color: var(--cpscl-hover-bg) !important; padding-left: 50px !important; }
+
+/* সার্বজনীন সক্রিয় অবস্থা: সব মডিউলের জন্য বাম দেয়ালে খাড়া সবুজ দাগ (|) */
+.sidebar li.active:not(:has(ul)) > a,
+.sidebar a.cpscl-active-link,
+.sidebar .submenu-item.active > a,
+.sidebar .submenu-item.active a,
+.sidebar .trust-sub-link.active {
+    border-left: 3.5px solid var(--cpscl-primary) !important;
+    color: var(--cpscl-primary) !important;
+    font-weight: 600 !important;
+    background-color: var(--cpscl-primary-light) !important;
+    border-radius: 0 !important;
+}
+
+.sidebar .submenu-item.active > a,
+.sidebar .submenu-item.active a,
+.sidebar .trust-sub-link.active {
+    padding-left: 46px !important;
+}
+
+.sidebar li.active:not(:has(ul)) > a span,
+.sidebar a.cpscl-active-link span,
+.sidebar .submenu-item.active a span,
+.sidebar .trust-sub-link.active span,
+.sidebar li.active:not(:has(ul)) > a i,
+.sidebar a.cpscl-active-link i {
+    color: var(--cpscl-primary) !important;
+    font-weight: 600 !important;
+}
+
+.sidebar::-webkit-scrollbar { width: 4px; }
+.sidebar::-webkit-scrollbar-track { background: transparent; }
+.sidebar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+.sidebar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }

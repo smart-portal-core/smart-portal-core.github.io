@@ -1,0 +1,36 @@
+﻿==========================================================================
+CPSCL UNIFIED SIDEBAR - DEVELOPER GUIDE (ভবিষ্যতে নতুন মডিউল তৈরির নিয়ম)
+==========================================================================
+
+১. সাইডবারের সমস্ত ডিজাইন ও ক্লিক লজিক শুধুমাত্র এই দুটি ফাইল থেকে নিয়ন্ত্রিত হয়:
+   - cpscl_core/sidebar.css  (ডিজাইন, রঙ, ফন্ট, হোভার ও খাড়া সবুজ দাগ)
+   - cpscl_core/sidebar.js   (সব মডিউলের ক্লিক এবং অ্যাক্টিভ স্টেট কন্ট্রোলার)
+
+২. নতুন কোনো মডিউল বানানোর সময় যা করবেন না:
+   - কোনো JS বা HTML ফাইলের ভেতর <style> দিয়ে .sidebar, .menu-item, বা .submenu-item-এর রঙ বা সাইজ লিখবেন না।
+   - মেনুর <a> বা <span>-এ style="color: ..." দিয়ে কোনো ইনলাইন রঙ দেবেন না।
+   - অ্যাক্টিভ (active) ক্লাস বসানোর জন্য আলাদা কোড লেখার দরকার নেই—cpscl_core/sidebar.js এটি স্বয়ংক্রিয়ভাবে করে দেয়।
+
+৩. নতুন একক মেনু (Single Menu) যোগ করার ফরম্যাট:
+   <li class="menu-item" id="menu-my-module">
+       <a onclick="openMyModule()">
+           <span class="menu-link-inner"><i class="fa-solid fa-star"></i> <span>My New Module</span></span>
+       </a>
+   </li>
+
+৪. নতুন ড্রপডাউন মেনু (Dropdown Menu) যোগ করার ফরম্যাট:
+   <li class="menu-item" id="menu-my-parent">
+       <a onclick="toggleParentMenu('menu-my-parent')">
+           <span class="menu-link-inner"><i class="fa-solid fa-folder"></i> <span>My Module Group</span></span>
+           <i class="fa-solid fa-chevron-down chevron-icon"></i>
+       </a>
+       <ul class="submenu-list">
+           <li class="submenu-item">
+               <a onclick="openSubView1()"><span>Sub Menu 1</span></a>
+           </li>
+           <li class="submenu-item">
+               <a onclick="openSubView2()"><span>Sub Menu 2</span></a>
+           </li>
+       </ul>
+   </li>
+==========================================================================

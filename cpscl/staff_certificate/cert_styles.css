@@ -1,0 +1,346 @@
+﻿/* ==========================================================================
+   CPSCL STAFF CERTIFICATE SUITE - FIXED STYLES & PRINT ENGINE
+   ========================================================================== */
+
+#cpscl-staff-cert-view {
+    padding: 10px 5px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #1e293b;
+    position: relative;
+    padding-bottom: 70px;
+}
+
+/* Top Navigation Bar */
+.sc-topbar {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 14px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+}
+.sc-title-box { display: flex; align-items: center; gap: 10px; }
+.sc-badge {
+    background: #ecfdf5;
+    color: #059669;
+    border: 1px solid #a7f3d0;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+}
+.sc-title-box h3 { font-size: 16px; font-weight: 700; color: #0f172a; margin: 0; }
+
+.sc-tabs-bar { display: flex; gap: 8px; flex-wrap: wrap; }
+.sc-tab-btn {
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #475569;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.sc-tab-btn:hover { background: #ecfdf5; color: #059669; border-color: #a7f3d0; }
+.sc-tab-btn.active {
+    background: #059669;
+    color: #ffffff;
+    border-color: #059669;
+    box-shadow: 0 2px 8px rgba(5, 150, 105, 0.25);
+}
+
+.sc-tab-panel { display: none; }
+.sc-tab-panel.active { display: block; }
+
+/* Workspace Split Grid */
+.sc-split-grid {
+    display: grid;
+    grid-template-columns: 430px 1fr;
+    gap: 22px;
+    align-items: start;
+}
+@media (max-width: 1150px) { .sc-split-grid { grid-template-columns: 1fr; } }
+
+.sc-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+}
+.sc-card-header {
+    font-size: 14px;
+    font-weight: 700;
+    color: #0f172a;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid #f1f5f9;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* Forms */
+.sc-form-group { margin-bottom: 11px; }
+.sc-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sc-label { display: block; font-size: 11.5px; font-weight: 600; color: #475569; margin-bottom: 4px; }
+.sc-input, .sc-select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 12.5px;
+    color: #0f172a;
+    outline: none;
+    background: #fff;
+    transition: border-color 0.2s;
+}
+.sc-input:focus, .sc-select:focus { border-color: #059669; }
+
+.sc-search-box {
+    background: #ecfdf5;
+    border: 1.5px solid #a7f3d0;
+    padding: 10px;
+    border-radius: 8px;
+    margin-bottom: 14px;
+}
+.sc-search-input-wrap { position: relative; margin-bottom: 6px; }
+.sc-search-input-wrap input { padding-left: 28px; border-color: #6ee7b7; }
+.sc-search-icon { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); font-size: 12px; color: #059669; }
+
+.sc-pad-controls {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    padding: 12px;
+    border-radius: 8px;
+    margin-top: 12px;
+}
+.sc-switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 8px;
+}
+
+.sc-btn {
+    padding: 10px 16px;
+    border-radius: 8px;
+    border: none;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.2s;
+}
+.sc-btn-primary { background: #059669; color: white; }
+.sc-btn-primary:hover { background: #047857; }
+.sc-btn-outline { background: white; color: #059669; border: 1.5px solid #059669; }
+.sc-btn-outline:hover { background: #ecfdf5; }
+
+/* Floating Print Button */
+.sc-floating-print-btn {
+    position: fixed;
+    bottom: 26px;
+    right: 28px;
+    z-index: 999;
+    background: #059669;
+    color: #ffffff;
+    border: 2px solid #ffffff;
+    padding: 13px 24px;
+    border-radius: 50px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 10px 25px rgba(5, 150, 105, 0.4);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s ease;
+}
+.sc-floating-print-btn:hover {
+    background: #047857;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(5, 150, 105, 0.5);
+}
+
+/* ==========================================================================
+   A4 PAPER & EXACT TIMES NEW ROMAN TYPOGRAPHY (১০০% নিখুঁত ফন্ট লক)
+   ========================================================================== */
+.sc-preview-wrap {
+    background: #94a3b8;
+    padding: 24px;
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    overflow-x: auto;
+}
+
+#scA4Paper,
+#scA4Paper *,
+.sc-a4-paper,
+.sc-a4-paper * {
+    font-family: "Times New Roman", Times, Georgia, serif !important;
+}
+
+.sc-a4-paper {
+    width: 210mm;
+    min-height: 297mm;
+    background: #ffffff;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    padding-left: 25mm;
+    padding-right: 25mm;
+    padding-bottom: 25mm;
+    padding-top: 62mm;
+    color: #000000;
+    position: relative;
+    box-sizing: border-box;
+}
+
+.sc-plain-header {
+    text-align: center;
+    border-bottom: 2px solid #000;
+    padding-bottom: 10px;
+    margin-bottom: 24px;
+    display: none;
+}
+.sc-plain-header h1 { font-size: 18pt !important; text-transform: uppercase; margin: 0 0 3px 0; font-weight: bold !important; }
+.sc-plain-header p { font-size: 10.5pt !important; margin: 0; }
+
+.sc-ref-date-row {
+    display: none;
+    justify-content: space-between;
+    font-size: 12pt !important;
+    margin-bottom: 26px;
+}
+
+.sc-cert-title {
+    text-align: center;
+    font-size: 15pt !important;
+    font-weight: bold !important;
+    text-decoration: underline;
+    letter-spacing: 0.5px;
+    margin-bottom: 28px;
+}
+
+.sc-cert-body p {
+    font-size: 13.5pt !important;
+    line-height: 1.7 !important;
+    margin-bottom: 22px;
+    text-align: justify !important;
+    text-justify: inter-word !important;
+    word-break: normal !important;
+}
+
+.sc-cert-body b {
+    font-weight: bold !important;
+}
+
+.sc-signature-block {
+    margin-top: 65px;
+    margin-left: auto;
+    width: 220px;
+    text-align: left;
+    font-size: 13.5pt !important;
+    line-height: 1.35 !important;
+}
+
+/* Tables & Search Bars */
+.sc-toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.sc-table-search { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; background: #f8fafc; padding: 8px 12px; border-radius: 8px; border: 1px solid #e2e8f0; }
+.sc-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.sc-table th { background: #f8fafc; color: #334155; text-align: left; padding: 10px; border-bottom: 2px solid #e2e8f0; font-weight: 700; }
+.sc-table td { padding: 9px 10px; border-bottom: 1px solid #f1f5f9; color: #334155; }
+.sc-table tr:hover td { background: #f8fafc; }
+
+.sc-mini-btn { padding: 4.5px 9px; border-radius: 5px; border: 1px solid #cbd5e1; background: white; cursor: pointer; font-size: 11.5px; font-weight: 600; }
+.sc-mini-btn.green { border-color: #059669; color: #059669; }
+.sc-mini-btn.green:hover { background: #ecfdf5; }
+.sc-mini-btn.red { border-color: #ef4444; color: #ef4444; margin-left: 4px; }
+.sc-mini-btn.red:hover { background: #fef2f2; }
+
+/* Modals */
+.sc-modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000;
+    display: none; align-items: center; justify-content: center; padding: 15px;
+}
+.sc-modal-overlay.open { display: flex; }
+.sc-modal-card {
+    background: #fff; width: 100%; max-width: 600px; border-radius: 12px;
+    padding: 22px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); max-height: 90vh; overflow-y: auto;
+}
+
+/* ==========================================================================
+   PRINT ENGINE (১০০% ঝকঝকে নির্ভুল প্রিন্ট)
+   ========================================================================== */
+@media print {
+    /* ওয়েবসাইট ও ড্যাশবোর্ডের সব অংশ পুরোপুরি হাইড করা */
+    #sidebar,
+    .sidebar,
+    .top-navbar,
+    .sc-topbar,
+    .sc-form-panel,
+    .sc-floating-print-btn,
+    .sc-modal-overlay,
+    .modal-overlay,
+    .view-panel:not(#cpscl-staff-cert-view) {
+        display: none !important;
+    }
+
+    body, html {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+    }
+
+    .main-wrapper,
+    .dashboard-layout,
+    #cpscl-staff-cert-view,
+    .sc-split-grid,
+    .sc-preview-wrap {
+        display: block !important;
+        position: static !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        box-shadow: none !important;
+        border: none !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        overflow: visible !important;
+    }
+
+    #scA4Paper,
+    .sc-a4-paper {
+        display: block !important;
+        position: relative !important;
+        margin: 0 auto !important;
+        box-shadow: none !important;
+        border: none !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-height: auto !important;
+        page-break-after: avoid !important;
+        page-break-inside: avoid !important;
+    }
+
+    @page {
+        size: A4 portrait;
+        margin: 0;
+    }
+}
