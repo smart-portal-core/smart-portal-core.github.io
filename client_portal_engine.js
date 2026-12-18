@@ -1,7 +1,15 @@
-﻿// WHITE-LABEL CLIENT PORTAL ENGINE (CENTRAL CORE EDITION)
+﻿// ============================================================================
+// WHITE-LABEL CLIENT PORTAL ENGINE (UNIVERSAL MULTI-TENANT & DYNAMIC DASHBOARD)
+// ============================================================================
 (function () {
     "use strict";
-    let db = null, auth = null, orgId = null, orgData = null, currentUserData = null, activeModuleKey = null;
+
+    let db = null;
+    let auth = null;
+    let orgId = null;
+    let orgData = null;
+    let currentUserData = null;
+    let activeModuleKey = null;
 
     document.addEventListener('click', function (e) {
         const a = e.target.closest('a');
@@ -57,6 +65,253 @@
         return sanitizeKey(rawKeySource);
     }
 
+    // ========================================================================
+    // 1. DYNAMIC ACADEMIC & INSTITUTIONAL DASHBOARD (ZERO HARDCODING)
+    // ========================================================================
+        function applyMasterLayoutFix() {
+        if (!document.getElementById('portal-layout-master-fix')) {
+            const style = document.createElement('style');
+            style.id = 'portal-layout-master-fix';
+            style.textContent = `
+                html, body, #dashboard-section { width: 100% !important; max-width: 100vw !important; margin: 0 !important; padding: 0 !important; }
+                .dashboard-layout { display: flex !important; flex-direction: row !important; width: 100% !important; min-height: 100vh !important; }
+                .main-wrapper { flex: 1 1 0% !important; min-width: 0 !important; width: 100% !important; max-width: 100% !important; display: flex !important; flex-direction: column !important; align-items: stretch !important; margin-left: 0 !important; padding-left: 0 !important; }
+                .top-navbar { width: 100% !important; max-width: 100% !important; min-width: 100% !important; flex-shrink: 0 !important; display: flex !important; visibility: visible !important; opacity: 1 !important; flex-direction: row !important; justify-content: space-between !important; align-items: center !important; box-sizing: border-box !important; position: sticky !important; top: 0 !important; z-index: 999 !important; background: #ffffff !important; border-bottom: 1.5px solid #e2e8f0 !important; padding: 12px 28px !important; min-height: 58px !important; } .top-navbar * { visibility: visible !important; opacity: 1 !important; }
+                .top-navbar .navbar-left { display: flex !important; align-items: center !important; flex: 1 1 auto !important; gap: 14px !important; }
+                .top-navbar .navbar-right { display: flex !important; align-items: center !important; margin-left: auto !important; flex-shrink: 0 !important; }
+                #dashboard-view.active { width: 100% !important; max-width: 100% !important; display: block !important; box-sizing: border-box !important; margin: 0 !important; }
+            `;
+            document.body.appendChild(style);
+        }
+        const dl = document.querySelector('.dashboard-layout');
+        if (dl) { dl.style.setProperty('display', 'flex', 'important'); dl.style.setProperty('flex-direction', 'row', 'important'); dl.style.setProperty('width', '100%', 'important'); }
+        const mw = document.querySelector('.main-wrapper');
+        if (mw) { mw.style.setProperty('flex', '1 1 0%', 'important'); mw.style.setProperty('min-width', '0', 'important'); mw.style.setProperty('width', '100%', 'important'); mw.style.setProperty('display', 'flex', 'important'); mw.style.setProperty('flex-direction', 'column', 'important'); mw.style.setProperty('align-items', 'stretch', 'important'); mw.style.setProperty('margin-left', '0', 'important'); }
+        const tn = document.querySelector('.top-navbar');
+        if (tn) { tn.style.setProperty('width', '100%', 'important'); tn.style.setProperty('max-width', '100%', 'important'); tn.style.setProperty('display', 'flex', 'important'); tn.style.setProperty('visibility', 'visible', 'important'); tn.style.setProperty('opacity', '1', 'important'); tn.style.setProperty('flex-direction', 'row', 'important'); tn.style.setProperty('justify-content', 'space-between', 'important'); tn.style.setProperty('align-items', 'center', 'important'); tn.style.setProperty('position', 'sticky', 'important'); tn.style.setProperty('top', '0', 'important'); tn.style.setProperty('z-index', '999', 'important'); tn.querySelectorAll('.navbar-left, .navbar-right, #profileTrigger').forEach(el => { el.style.setProperty('display', 'flex', 'important'); el.style.setProperty('visibility', 'visible', 'important'); el.style.setProperty('opacity', '1', 'important'); }); const sbBtn = tn.querySelector('#sidebarToggle'); if (sbBtn) { sbBtn.style.setProperty('display', 'inline-flex', 'important'); sbBtn.style.setProperty('visibility', 'visible', 'important'); sbBtn.style.setProperty('opacity', '1', 'important'); } }
+        const nl = document.querySelector('.top-navbar .navbar-left'); if (nl) nl.style.setProperty('flex', '1 1 auto', 'important');
+        const nr = document.querySelector('.top-navbar .navbar-right'); if (nr) nr.style.setProperty('margin-left', 'auto', 'important');
+        const dv = document.getElementById('dashboard-view');
+        if (dv) {
+            dv.style.setProperty('width', '100%', 'important'); dv.style.setProperty('max-width', '100%', 'important'); dv.style.setProperty('margin', '0', 'important');
+            if (dv.classList.contains('active')) { const tt = document.getElementById('top-title'); if (tt) tt.innerText = 'Dashboard Overview'; }
+        }
+    }
+    function renderDynamicAcademicDashboard() {
+        applyMasterLayoutFix();
+        setTimeout(applyMasterLayoutFix, 500);
+        setTimeout(applyMasterLayoutFix, 1500);
+        const tTitle = document.getElementById('top-title'); if (tTitle) tTitle.innerText = 'Dashboard Overview';
+        const dashView = document.getElementById('dashboard-view');
+        if (!dashView || dashView.dataset.portalRendered === 'true') return;
+        dashView.dataset.portalRendered = 'true';
+
+        const userName = (currentUserData && currentUserData.fullName) || 'Administrator';
+        const userRole = (currentUserData && currentUserData.designation) || 'Authorized User';
+        const instName = (orgData && orgData.name) || (orgData && orgData.shortName) || 'Institution Portal';
+        const shortName = (orgData && orgData.shortName) || 'ERP';
+        const theme = (orgData && orgData.themeColor) || '#059669';
+
+        dashView.innerHTML = `
+            <div style="padding: 24px 32px; width: 100%; box-sizing: border-box; font-family: inherit;">
+                <!-- WELCOME BANNER (DYNAMIC MULTI-TENANT) -->
+                <div style="background: linear-gradient(135deg, ${theme} 0%, #0f172a 100%); color: #fff; padding: 26px 30px; border-radius: 16px; margin-bottom: 24px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.15); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+                    <div>
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+                            <span style="background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;">${shortName} Portal</span>
+                            <span style="font-size: 12px; opacity: 0.85;"><i class="fa-solid fa-circle-check" style="color: #4ade80;"></i> Online System</span>
+                        </div>
+                        <h2 style="margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.5px;">${instName}</h2>
+                        <div style="margin-top: 6px; font-size: 14px; opacity: 0.95;">
+                            Welcome back, <b>${userName}</b> (${userRole})
+                        </div>
+                    </div>
+                    <div style="text-align: right; background: rgba(0,0,0,0.25); padding: 12px 18px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);">
+                        <div style="font-size: 12px; opacity: 0.85; text-transform: uppercase; font-weight: 700;" id="cpscl-dash-date">Session Date</div>
+                        <div style="font-size: 22px; font-weight: 800; letter-spacing: 1px; margin-top: 2px;" id="cpscl-dash-clock">--:--:--</div>
+                    </div>
+                </div>
+
+                <!-- KPI STATISTIC CARDS -->
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin-bottom: 26px;">
+                    <!-- Students Card -->
+                    <div style="background: #fff; padding: 20px; border-radius: 14px; border: 1px solid #e2e8f0; box-shadow: 0 2px 6px rgba(0,0,0,0.02); display: flex; align-items: center; justify-content: space-between;">
+                        <div>
+                            <div style="font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase;">Total Registered Students</div>
+                            <div style="font-size: 28px; font-weight: 800; color: #0f172a; margin-top: 4px;" id="stat-students-count">
+                                <i class="fa-solid fa-spinner fa-spin" style="font-size: 18px; color: #94a3b8;"></i>
+                            </div>
+                            <div style="font-size: 11px; color: #10b981; margin-top: 4px; font-weight: 600;"><i class="fa-solid fa-graduation-cap"></i> Active Registry</div>
+                        </div>
+                        <div style="width: 52px; height: 52px; border-radius: 12px; background: #ecfdf5; color: #059669; display: flex; align-items: center; justify-content: center; font-size: 22px;">
+                            <i class="fa-solid fa-user-graduate"></i>
+                        </div>
+                    </div>
+
+                    <!-- Teachers & Staff Card -->
+                    <div style="background: #fff; padding: 20px; border-radius: 14px; border: 1px solid #e2e8f0; box-shadow: 0 2px 6px rgba(0,0,0,0.02); display: flex; align-items: center; justify-content: space-between;">
+                        <div>
+                            <div style="font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase;">Faculty & Staff</div>
+                            <div style="font-size: 28px; font-weight: 800; color: #0f172a; margin-top: 4px;" id="stat-teachers-count">
+                                <i class="fa-solid fa-spinner fa-spin" style="font-size: 18px; color: #94a3b8;"></i>
+                            </div>
+                            <div style="font-size: 11px; color: #3b82f6; margin-top: 4px; font-weight: 600;"><i class="fa-solid fa-id-badge"></i> Certified Directory</div>
+                        </div>
+                        <div style="width: 52px; height: 52px; border-radius: 12px; background: #eff6ff; color: #2563eb; display: flex; align-items: center; justify-content: center; font-size: 22px;">
+                            <i class="fa-solid fa-chalkboard-user"></i>
+                        </div>
+                    </div>
+
+                    <!-- Exams Conducted Card -->
+                    <div style="background: #fff; padding: 20px; border-radius: 14px; border: 1px solid #e2e8f0; box-shadow: 0 2px 6px rgba(0,0,0,0.02); display: flex; align-items: center; justify-content: space-between;">
+                        <div>
+                            <div style="font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase;">Exams & Evaluations</div>
+                            <div style="font-size: 28px; font-weight: 800; color: #0f172a; margin-top: 4px;" id="stat-exams-count">
+                                <i class="fa-solid fa-spinner fa-spin" style="font-size: 18px; color: #94a3b8;"></i>
+                            </div>
+                            <div style="font-size: 11px; color: #f59e0b; margin-top: 4px; font-weight: 600;"><i class="fa-solid fa-book-open"></i> Published Exams</div>
+                        </div>
+                        <div style="width: 52px; height: 52px; border-radius: 12px; background: #fffbeb; color: #d97706; display: flex; align-items: center; justify-content: center; font-size: 22px;">
+                            <i class="fa-solid fa-square-poll-vertical"></i>
+                        </div>
+                    </div>
+
+                    <!-- Security & Access Card -->
+                    <div style="background: #fff; padding: 20px; border-radius: 14px; border: 1px solid #e2e8f0; box-shadow: 0 2px 6px rgba(0,0,0,0.02); display: flex; align-items: center; justify-content: space-between;">
+                        <div>
+                            <div style="font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase;">Security & Access</div>
+                            <div style="font-size: 20px; font-weight: 800; color: #16a34a; margin-top: 8px;">Authorized</div>
+                            <div style="font-size: 11px; color: #64748b; margin-top: 4px;"><i class="fa-solid fa-shield-halved"></i> Role-Based Permissions</div>
+                        </div>
+                        <div style="width: 52px; height: 52px; border-radius: 12px; background: #f1f5f9; color: #475569; display: flex; align-items: center; justify-content: center; font-size: 22px;">
+                            <i class="fa-solid fa-award"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- QUICK ACTION SHORTCUT HUB -->
+                <div style="background: #fff; border-radius: 16px; border: 1px solid #e2e8f0; padding: 24px; box-shadow: 0 2px 6px rgba(0,0,0,0.02);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
+                        <h3 style="margin: 0; font-size: 16px; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 8px;">
+                            <i class="fa-solid fa-bolt" style="color: #eab308;"></i> Quick Actions Hub
+                        </h3>
+                        <span style="font-size: 12px; color: #64748b;">Instant access to permitted modules</span>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px;">
+                        <div onclick="window.cpTriggerMenuClick(['student registration', 'student list', 'student_registration', 'student'])" style="cursor: pointer; padding: 16px; border-radius: 12px; border: 1px solid #e2e8f0; background: #f8fafc; transition: 0.2s;" onmouseover="this.style.borderColor='#10b981'; this.style.background='#ecfdf5';" onmouseout="this.style.borderColor='#e2e8f0'; this.style.background='#f8fafc';">
+                            <i class="fa-solid fa-users" style="font-size: 20px; color: #059669; margin-bottom: 8px;"></i>
+                            <div style="font-size: 14px; font-weight: 700; color: #0f172a;">Student Management</div>
+                            <div style="font-size: 12px; color: #64748b; margin-top: 2px;">Register, list & batch actions</div>
+                        </div>
+
+                        <div onclick="window.cpTriggerMenuClick(['exam manager', 'examination', 'mark_entry', 'exam'])" style="cursor: pointer; padding: 16px; border-radius: 12px; border: 1px solid #e2e8f0; background: #f8fafc; transition: 0.2s;" onmouseover="this.style.borderColor='#3b82f6'; this.style.background='#eff6ff';" onmouseout="this.style.borderColor='#e2e8f0'; this.style.background='#f8fafc';">
+                            <i class="fa-solid fa-clipboard-check" style="font-size: 20px; color: #2563eb; margin-bottom: 8px;"></i>
+                            <div style="font-size: 14px; font-weight: 700; color: #0f172a;">Exam & Marks Entry</div>
+                            <div style="font-size: 12px; color: #64748b; margin-top: 2px;">Subject marks & assessments</div>
+                        </div>
+
+                        <div onclick="window.cpTriggerMenuClick(['tabulation', 'live tabulation', 'progress card', 'student_progress', 'result'])" style="cursor: pointer; padding: 16px; border-radius: 12px; border: 1px solid #e2e8f0; background: #f8fafc; transition: 0.2s;" onmouseover="this.style.borderColor='#8b5cf6'; this.style.background='#f5f3ff';" onmouseout="this.style.borderColor='#e2e8f0'; this.style.background='#f8fafc';">
+                            <i class="fa-solid fa-file-invoice" style="font-size: 20px; color: #7c3aed; margin-bottom: 8px;"></i>
+                            <div style="font-size: 14px; font-weight: 700; color: #0f172a;">Tabulation & Results</div>
+                            <div style="font-size: 12px; color: #64748b; margin-top: 2px;">Progress cards & sheets</div>
+                        </div>
+
+                        <div onclick="window.cpTriggerMenuClick(['certificate', 'merit certificate', 'staff certificate', 'testimonial'])" style="cursor: pointer; padding: 16px; border-radius: 12px; border: 1px solid #e2e8f0; background: #f8fafc; transition: 0.2s;" onmouseover="this.style.borderColor='#f59e0b'; this.style.background='#fffbeb';" onmouseout="this.style.borderColor='#e2e8f0'; this.style.background='#f8fafc';">
+                            <i class="fa-solid fa-award" style="font-size: 20px; color: #d97706; margin-bottom: 8px;"></i>
+                            <div style="font-size: 14px; font-weight: 700; color: #0f172a;">Certificate Printing</div>
+                            <div style="font-size: 12px; color: #64748b; margin-top: 2px;">Merit & staff testimonials</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        function updateClock() {
+            const clockEl = document.getElementById('cpscl-dash-clock');
+            const dateEl = document.getElementById('cpscl-dash-date');
+            if (!clockEl) return;
+            const now = new Date();
+            clockEl.innerText = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            if (dateEl) dateEl.innerText = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+        }
+        updateClock();
+        setInterval(updateClock, 1000);
+
+        fetchLiveCounters();
+    }
+
+    async function fetchLiveCounters() {
+        if (!db) return;
+        try {
+            const { ref, onValue } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js");
+
+            // 1. Total Students
+            onValue(ref(db, 'cpscl_students'), (snap) => {
+                const data = snap.val() || {};
+                const count = Array.isArray(data) ? data.filter(Boolean).length : Object.keys(data).length;
+                const el = document.getElementById('stat-students-count');
+                if (el) el.innerText = count.toLocaleString('en-US');
+            });
+
+            // 2. Total Faculty / Staff (Checks cpscl_teachers -> teachers -> cpscl_staff_directory)
+            onValue(ref(db, 'cpscl_teachers'), (snap) => {
+                let data = snap.val() || {};
+                let count = Array.isArray(data) ? data.filter(Boolean).length : Object.keys(data).length;
+                if (count === 0) {
+                    onValue(ref(db, 'teachers'), (snap2) => {
+                        let data2 = snap2.val() || {};
+                        let count2 = Array.isArray(data2) ? data2.filter(Boolean).length : Object.keys(data2).length;
+                        if (count2 === 0) {
+                            onValue(ref(db, 'cpscl_staff_directory'), (snap3) => {
+                                let data3 = snap3.val() || {};
+                                let count3 = Array.isArray(data3) ? data3.filter(Boolean).length : Object.keys(data3).length;
+                                const el = document.getElementById('stat-teachers-count');
+                                if (el) el.innerText = count3.toLocaleString('en-US');
+                            });
+                        } else {
+                            const el = document.getElementById('stat-teachers-count');
+                            if (el) el.innerText = count2.toLocaleString('en-US');
+                        }
+                    });
+                } else {
+                    const el = document.getElementById('stat-teachers-count');
+                    if (el) el.innerText = count.toLocaleString('en-US');
+                }
+            });
+
+            // 3. Total Exams
+            onValue(ref(db, 'cpscl_exams'), (snap) => {
+                const data = snap.val() || {};
+                const count = Array.isArray(data) ? data.filter(Boolean).length : Object.keys(data).length;
+                const el = document.getElementById('stat-exams-count');
+                if (el) el.innerText = count.toLocaleString('en-US');
+            });
+
+        } catch (e) {
+            console.warn("Counters fetch notice:", e);
+        }
+    }
+
+    window.cpTriggerMenuClick = function (keywords) {
+        const sidebar = document.getElementById('sidebar');
+        if (!sidebar) return;
+        const links = Array.from(sidebar.querySelectorAll('a, button')).filter(el => !el.classList.contains('cp-perm-hidden'));
+        for (const link of links) {
+            const text = (link.innerText || '').toLowerCase();
+            const oc = (link.getAttribute('onclick') || '').toLowerCase();
+            const id = (link.id || '').toLowerCase();
+            if (keywords.some(k => text.includes(k) || oc.includes(k) || id.includes(k))) {
+                link.click();
+                return;
+            }
+        }
+        alert("Notice: You do not have permission for this module.");
+    };
+
+    // ========================================================================
+    // 2. WHITE-LABEL UI & SIDEBAR ENSURER
+    // ========================================================================
     const PORTAL_CSS = `
         <style id="portal-engine-styles">
             #login-section { display: none !important; }
@@ -95,6 +350,7 @@
     `;
 
     function injectPortalUI() {
+        const ld = document.getElementById('loader'); if (ld) ld.style.display = 'none';
         if (!document.getElementById('portal-engine-styles')) {
             document.head.insertAdjacentHTML('beforeend', PORTAL_CSS);
         }
@@ -104,7 +360,7 @@
                     <div id="cp-login-card">
                         <div id="cp-login-logo-wrap" style="margin-bottom: 14px; display: flex; justify-content: center;">
                             <div style="width: 64px; height: 64px; border-radius: 16px; background: var(--cp-theme, #059669); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 800;" id="cp-login-logo-fallback">
-                                <i class="fa-solid fa-building"></i>
+                                <i class="fa-solid fa-graduation-cap"></i>
                             </div>
                         </div>
                         <h2 id="cp-login-org-name" style="margin: 0; font-size: 20px; font-weight: 800; color: #0f172a;">Portal Login</h2>
@@ -195,8 +451,44 @@
         if (sbTag) sbTag.innerText = org.tagline || 'ERP System';
         if (sbLogo && org.logoUrl) { sbLogo.src = org.logoUrl; sbLogo.style.display = 'block'; }
 
+        // Dynamic Top Welcome Header (No hardcoding!)
+        const topW1 = document.getElementById('portal-top-welcome');
+        if (topW1) topW1.innerText = `👋 Welcome to ${org.name || org.shortName || 'Portal'}`;
+        const topW2 = document.getElementById('portal-top-welcome-alt');
+        if (topW2) topW2.innerText = org.name || org.shortName || '';
+
+        // Ensure Brand Logo always navigates to Dashboard
+        const brandLogoWrapper = document.querySelector('.brand-logo');
+        if (brandLogoWrapper) {
+            brandLogoWrapper.style.cursor = 'pointer';
+            brandLogoWrapper.onclick = () => { if (typeof window.switchMainTab === 'function') window.switchMainTab('dashboard'); };
+        }
+
         const brandMenu = document.getElementById('cp-menu-branding');
         if (brandMenu) brandMenu.style.display = (org.allowBranding !== false) ? 'block' : 'none';
+    }
+
+    function ensureDashboardMenuInSidebar() {
+        const menuList = document.querySelector('#sidebar .menu-list');
+        if (!menuList) return;
+
+        let dashLi = document.getElementById('menu-dash');
+        if (!dashLi) {
+            dashLi = document.createElement('li');
+            dashLi.className = 'menu-item active';
+            dashLi.id = 'menu-dash';
+            dashLi.setAttribute('data-portal-safe', 'true');
+            dashLi.innerHTML = `
+                <a onclick="switchMainTab('dashboard')" data-portal-safe="true">
+                    <span class="menu-link-inner"><i class="fa-solid fa-chart-pie"></i> <span>Dashboard</span></span>
+                </a>
+            `;
+            menuList.insertBefore(dashLi, menuList.firstChild);
+        } else {
+            dashLi.setAttribute('data-portal-safe', 'true');
+            dashLi.classList.remove('cp-perm-hidden');
+            dashLi.style.display = '';
+        }
     }
 
     function injectPortalAccountMenus() {
@@ -217,13 +509,13 @@
     }
 
     function applySidebarPermissions() {
+        ensureDashboardMenuInSidebar();
         if (!currentUserData) return;
         const perms = currentUserData.permissions || {};
         const sidebar = document.getElementById('sidebar');
         if (!sidebar) return;
 
         const links = sidebar.querySelectorAll('a, button');
-        let firstAllowedLink = null;
 
         links.forEach(el => {
             if (el.closest('[data-portal-safe="true"]') || el.hasAttribute('data-portal-safe')) return;
@@ -237,7 +529,6 @@
                 targetBox.classList.add('cp-perm-hidden');
             } else {
                 targetBox.classList.remove('cp-perm-hidden');
-                if (!firstAllowedLink) firstAllowedLink = el;
                 if (!el.dataset.cpTracked) {
                     el.dataset.cpTracked = '1';
                     el.addEventListener('click', () => {
@@ -259,14 +550,11 @@
             parentWrapper.classList.toggle('cp-perm-hidden', visibleChildren.length === 0);
         });
 
-        if (!activeModuleKey && firstAllowedLink) {
+        if (!activeModuleKey) {
             const dashModKey = sanitizeKey('menu-dash');
-            if (!(perms[dashModKey] && perms[dashModKey].view)) {
-                setTimeout(() => firstAllowedLink.click(), 300);
-            } else {
-                activeModuleKey = dashModKey;
-            }
+            activeModuleKey = dashModKey;
         }
+
         enforceWorkspaceActions();
     }
 
@@ -305,13 +593,16 @@
         originalPrint.call(window);
     };
 
+    // ========================================================================
+    // 3. INITIALIZATION & SESSION HANDLER
+    // ========================================================================
     async function initPortal() {
         orgId = detectOrgId();
         injectPortalUI();
 
         try {
             const { initializeApp, getApps } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js");
-            const { getAuth, signInAnonymously } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js");
+            const { getAuth, signInWithEmailAndPassword, onAuthStateChanged, updatePassword, signOut, setPersistence, browserSessionPersistence } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js");
             const { getDatabase, ref, onValue, get, update } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js");
 
             const firebaseConfig = {
@@ -324,9 +615,14 @@
                 appId: "1:104820462623:web:e3abae9533cc841463712a"
             };
 
-            const app = getApps().length > 0 ? getApps()[0] : initializeApp(firebaseConfig);
+            const app = getApps().find(a => a.name === "[DEFAULT]") || (getApps().length > 0 ? getApps()[0] : initializeApp(firebaseConfig));
             auth = getAuth(app);
+            if (window.location.protocol === 'file:') { try { await setPersistence(auth, browserSessionPersistence); } catch(e) {} }
             db = getDatabase(app);
+            window.getDatabase = () => db;
+            window.ref = ref;
+            window.get = get;
+            window.update = update;
 
             onValue(ref(db, `erp_tenant_system/tenants/${orgId}`), (snap) => {
                 const org = snap.val();
@@ -339,13 +635,20 @@
                 }
             });
 
-            const saved = localStorage.getItem(`cp_session_${orgId}`);
-            if (saved) {
-                try {
-                    const parsed = JSON.parse(saved);
-                    if (parsed && parsed.userId) await startAuthenticatedSession(parsed.userId, signInAnonymously);
-                } catch (e) { localStorage.removeItem(`cp_session_${orgId}`); }
-            }
+            let __sessionStarted = false;
+            onAuthStateChanged(auth, async (fbUser) => {
+                if (__sessionStarted) return;
+                const saved = localStorage.getItem(`cp_session_${orgId}`);
+                if (saved && fbUser) {
+                    try {
+                        const parsed = JSON.parse(saved);
+                        if (parsed && parsed.userId) {
+                            __sessionStarted = true;
+                            await startAuthenticatedSession(parsed.userId);
+                        }
+                    } catch (e) { localStorage.removeItem(`cp_session_${orgId}`); }
+                }
+            });
 
             window.cpHandleLogin = async function (e) {
                 e.preventDefault();
@@ -363,7 +666,15 @@
                     if (!org) throw new Error("Portal not configured. Contact system administrator.");
                     if (org.status === 'suspended') throw new Error("This portal is currently suspended.");
 
-                    const usersSnap = await get(ref(db, `erp_tenant_system/users/${orgId}`));
+                    const vEmail = `${uname}.${orgId.toLowerCase()}@portal.erp`;
+                    const authPass = upass.length < 6 ? upass + '_erp00' : upass;
+                    try {
+                        await signInWithEmailAndPassword(auth, vEmail, authPass);
+                    } catch (authErr) {
+                        throw new Error("Invalid username or password.");
+                    }
+
+                    const usersSnap = await get(ref(db, 'erp_tenant_system/users/' + orgId));
                     const users = usersSnap.val() || {};
                     let matchedUser = null;
                     Object.keys(users).forEach(k => {
@@ -372,10 +683,14 @@
                     });
 
                     if (!matchedUser) throw new Error("Invalid username or password.");
-                    if (matchedUser.status === 'blocked') throw new Error("Your account is blocked.");
+                    if (matchedUser.status === 'blocked') {
+                        await signOut(auth);
+                        throw new Error("Your account is blocked.");
+                    }
 
+                    __sessionStarted = true;
                     localStorage.setItem(`cp_session_${orgId}`, JSON.stringify({ userId: matchedUser.userId }));
-                    await startAuthenticatedSession(matchedUser.userId, signInAnonymously);
+                    await startAuthenticatedSession(matchedUser.userId);
                 } catch (err) {
                     errBox.innerText = err.message; errBox.style.display = 'block';
                 } finally {
@@ -383,9 +698,9 @@
                 }
             };
 
-            async function startAuthenticatedSession(userId, signInAnonymouslyFn) {
-                try { if (!auth.currentUser) await signInAnonymouslyFn(auth); } catch (e) {}
-                onValue(ref(db, `erp_tenant_system/users/${orgId}/${userId}`), (snap) => {
+            async function startAuthenticatedSession(userId) {
+                
+                onValue(ref(db, 'erp_tenant_system/users/' + orgId + '/' + userId), (snap) => {
                     const user = snap.val();
                     if (!user || user.status === 'blocked') {
                         alert("⚠️ Access revoked or blocked."); window.cpLogout(); return;
@@ -394,8 +709,13 @@
                     const gw = document.getElementById('cp-login-gateway'); if (gw) gw.style.display = 'none';
                     const dash = document.getElementById('dashboard-section'); if (dash) dash.style.display = 'block';
 
+                    ensureDashboardMenuInSidebar();
                     injectPortalAccountMenus();
                     if (orgData) applyBranding(orgData);
+
+                    renderDynamicAcademicDashboard();
+
+                    if (typeof window.cpsclSyncStudents === 'function' && !window.__cpsclSyncedOnce) { window.__cpsclSyncedOnce = true; try { window.cpsclSyncStudents(); } catch (e) {} }
                     if (typeof window.erpInitRealtimeSync === 'function' && !window.__erpSyncedOnce) {
                         window.__erpSyncedOnce = true;
                         try { window.erpInitRealtimeSync(); } catch (e) {}
@@ -409,7 +729,7 @@
                 new MutationObserver(() => enforceWorkspaceActions()).observe(mainWrap, { childList: true, subtree: true });
             }
 
-            window.cpLogout = function () { localStorage.removeItem(`cp_session_${orgId}`); window.location.reload(); };
+            window.cpLogout = async function () { localStorage.removeItem(`cp_session_${orgId}`); try { await signOut(auth); } catch(e) {} window.location.reload(); };
             window.cpOpenBrandingModal = function () {
                 if (!orgData) return;
                 document.getElementById('cp-b-short').value = orgData.shortName || '';
@@ -460,7 +780,7 @@
                 const msg = document.getElementById('cp-p-msg');
                 if (p1 !== p2) { msg.innerHTML = '<span style="color:#ef4444;">Passwords do not match.</span>'; return; }
                 if (currentUserData && db) {
-                    await update(ref(db, `erp_tenant_system/users/${orgId}/${currentUserData.userId}`), { password: p1, updatedAt: Date.now() });
+                    const newAuthP = p1.length < 6 ? p1 + '_erp00' : p1; if (auth.currentUser) { try { await updatePassword(auth.currentUser, newAuthP); } catch(e) {} } await update(ref(db, 'erp_tenant_system/users/' + orgId + '/' + currentUserData.userId), { password: p1, updatedAt: Date.now() });
                     msg.innerHTML = '<span style="color:#16a34a; font-weight:700;">Password updated!</span>';
                     setTimeout(() => document.getElementById('cp-pass-modal').classList.remove('open'), 1000);
                 }
@@ -471,3 +791,4 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initPortal);
     else initPortal();
 })();
+
