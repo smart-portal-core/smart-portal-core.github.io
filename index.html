@@ -1639,121 +1639,8 @@
 <!-- MAIN CONTENT WRAPPER -->
     <div class="main-wrapper">
         <!-- টপ ন্যাভবার -->
-        <div class="top-navbar">
-            <div class="navbar-left">
-                <button class="menu-toggle-btn" id="sidebarToggle"><i class="fa-solid fa-bars"></i></button>
-                <h2 id="top-title" style="font-size: 1.2rem; font-weight: 700;">Dashboard Overview</h2>
-            </div>
-            <div class="navbar-right">
-                <div class="profile-dropdown-wrapper">
-                    <div class="user-profile-trigger" id="profileTrigger">
-                        <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" id="navAvatar" class="user-profile-avatar" />
-                        <i class="fa-solid fa-chevron-down" style="font-size: 0.7rem; color: #6b7280;"></i>
-                    </div>
-                    <div class="profile-dropdown-menu" id="profileDropdown">
-                        <div style="background: linear-gradient(135deg, #00d2ff, #3a7bd5); padding: 20px; text-align: center;">
-                            <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" id="dropdownHeaderImg" style="width: 65px; height: 65px; border-radius: 50%; border: 3px solid rgba(255,255,255,0.4);">
-                            <h4 id="dropdownName" style="color: #fff; margin: 10px 0 2px 0; font-size: 1.1rem;">User</h4>
-                            <p id="dropdownRole" style="color: rgba(255,255,255,0.8); margin: 0; font-size: 0.8rem;">Admin</p>
-                        </div>
-                        <div style="padding: 15px; border-top: 1px solid #f1f5f9;">
-                            <button id="logoutBtn" style="width: 100%; background: #ef4444; color: #fff; border: none; padding: 12px; border-radius: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;"><i class="fa-solid fa-power-off"></i> Logout Account</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-            
-    <!-- আধুনিক প্রোফাইল মোডাল (Screenshot 2) -->
-    <div id="profileModal" class="modal-overlay">
-        <div class="modal-card" style="max-width: 800px; width: 95%; padding: 0; overflow: hidden; border-radius: 20px;">
-            <div style="display: flex; background: #3b82f6; color: #fff;">
-                <div id="tabBasic" class="prof-tab active" onclick="switchProfileTab('basic')" style="flex:1; text-align:center; padding: 18px; cursor:pointer; font-weight:700; border-bottom: 4px solid #fff;">Basic</div>
-                <div id="tabWork" class="prof-tab" onclick="switchProfileTab('work')" style="flex:1; text-align:center; padding: 18px; cursor:pointer; font-weight:700; opacity: 0.7;">Professional</div>
-                <div id="tabPersonal" class="prof-tab" onclick="switchProfileTab('personal')" style="flex:1; text-align:center; padding: 18px; cursor:pointer; font-weight:700; opacity: 0.7;">Personal</div>
-                <div onclick="closeProfileModal()" style="padding: 18px; cursor:pointer; background: rgba(0,0,0,0.1);"><i class="fa-solid fa-xmark"></i></div>
-            </div>
-            <form id="enhancedProfileForm" style="padding: 30px; background: #fff;">
-                <div id="contentBasic" class="tab-content">
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px;">
-                        <div><label style="font-size:0.8rem; font-weight:700; color:#64748b;">Full Name</label><input type="text" id="profNameInp" style="width:100%; padding:12px; border:1.5px solid #e2e8f0; border-radius:10px; margin-top:5px;"></div>
-                        <div><label style="font-size:0.8rem; font-weight:700; color:#64748b;">Mobile No</label><input type="text" id="profPhoneInp" style="width:100%; padding:12px; border:1.5px solid #e2e8f0; border-radius:10px; margin-top:5px;"></div>
-                        <div><label style="font-size:0.8rem; font-weight:700; color:#64748b;">Employee ID</label><input type="text" id="profIdInp" style="width:100%; padding:12px; border:1.5px solid #e2e8f0; border-radius:10px; background:#f8fafc; margin-top:5px;" readonly></div>
-                        <div><label style="font-size:0.8rem; font-weight:700; color:#64748b;">Gender</label><select id="profGenderInp" style="width:100%; padding:12px; border:1.5px solid #e2e8f0; border-radius:10px; margin-top:5px;"><option>Male</option><option>Female</option></select></div>
-                    </div>
-                </div>
-                <div id="contentWork" class="tab-content" style="display:none;">
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px;">
-                        <div><label style="font-size:0.8rem; font-weight:700; color:#64748b;">Designation</label><input type="text" id="profRoleInp" style="width:100%; padding:12px; border:1.5px solid #e2e8f0; border-radius:10px; margin-top:5px;"></div>
-                        <div><label style="font-size:0.8rem; font-weight:700; color:#64748b;">Company Name</label><input type="text" id="profCompanyInp" style="width:100%; padding:12px; border:1.5px solid #e2e8f0; border-radius:10px; margin-top:5px;"></div>
-                    </div>
-                </div>
-                <div id="contentPersonal" class="tab-content" style="display:none;">
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px;">
-                        <div><label style="font-size:0.8rem; font-weight:700; color:#64748b;">National ID</label><input type="text" id="profNidInp" style="width:100%; padding:12px; border:1.5px solid #e2e8f0; border-radius:10px; margin-top:5px;"></div>
-                        <div><label style="font-size:0.8rem; font-weight:700; color:#64748b;">Blood Group</label><input type="text" id="profBloodInp" style="width:100%; padding:12px; border:1.5px solid #e2e8f0; border-radius:10px; margin-top:5px;"></div>
-                    </div>
-                </div>
-                <div style="margin-top: 35px; display: flex; justify-content: flex-end; gap: 12px;">
-                    <button type="button" onclick="closeProfileModal()" style="padding: 12px 25px; background:#f1f5f9; border:none; border-radius:10px; cursor:pointer;">Cancel</button>
-                    <button type="submit" style="padding: 12px 30px; background:#3b82f6; color:#fff; border:none; border-radius:10px; font-weight:700; cursor:pointer;">Save Changes</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- পাসওয়ার্ড রিসেট মোডাল (Screenshot 3) -->
-    <div id="passwordModal" class="modal-overlay">
-        <div class="modal-card" style="max-width: 420px; width: 90%; padding: 0; overflow: hidden; border-radius: 25px;">
-            <div style="background: #3b82f6; padding: 20px; color: #fff; text-align: center; font-weight: bold; text-transform: uppercase;">Reset Password</div>
-            <div style="padding: 30px; background:#fff;">
-                <div style="margin-bottom: 20px;">
-                    <label style="font-size: 0.85rem; font-weight: 700;">New Password</label>
-                    <input type="password" id="newPassInp" style="width: 100%; padding: 12px; border: 1.5px solid #e2e8f0; border-radius: 12px; margin-top: 8px;">
-                </div>
-                <div style="margin-bottom: 25px;">
-                    <label style="font-size: 0.85rem; font-weight: 700;">Confirm Password</label>
-                    <input type="password" id="rePassInp" style="width: 100%; padding: 12px; border: 1.5px solid #e2e8f0; border-radius: 12px; margin-top: 8px;">
-                </div>
-                <div style="display: flex; gap: 12px;">
-                    <button onclick="closePasswordModal()" style="flex:1; padding: 14px; border: 1.5px solid #e2e8f0; background: #fff; border-radius: 15px; cursor: pointer;">Cancel</button>
-                    <button onclick="confirmPasswordChange()" style="flex:1; padding: 14px; border: none; background: #3b82f6; color: #fff; border-radius: 15px; cursor: pointer; font-weight:bold;">Submit</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="view-panel" id="change-password-view">
-        <div style="padding: 20px; max-width: 550px; margin: 0 auto;">
-            <div style="background: #ffffff; padding: 26px; border-radius: 14px; border: 1px solid #e2e8f0; box-shadow: 0 2px 6px rgba(0,0,0,0.03);">
-                <div style="margin-bottom: 20px; border-bottom: 1px solid #f1f5f9; padding-bottom: 14px;">
-                    <h3 style="margin: 0; font-size: 18px; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 8px;">
-                        <i class="fa-solid fa-key" style="color: #f59e0b;"></i> Change Password
-                    </h3>
-                    <p style="margin: 4px 0 0 0; font-size: 13px; color: #64748b;">Set a secure password for your Super Admin account.</p>
-                </div>
-
-                <form onsubmit="window.handleAdminPasswordChange(event)">
-                    <div style="margin-bottom: 16px;">
-                        <label style="display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 6px;">New Password</label>
-                        <input type="password" id="new-admin-password" placeholder="Minimum 6 characters" required minlength="6" style="width: 100%; box-sizing: border-box; padding: 11px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; outline: none;" />
-                    </div>
-
-                    <div style="margin-bottom: 20px;">
-                        <label style="display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 6px;">Confirm New Password</label>
-                        <input type="password" id="confirm-admin-password" placeholder="Re-enter new password" required minlength="6" style="width: 100%; box-sizing: border-box; padding: 11px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; outline: none;" />
-                    </div>
-
-                    <div id="pass-change-status" style="margin-bottom: 16px; font-size: 13px;"></div>
-
-                    <button type="submit" id="btn-save-password" style="width: 100%; background: #2563eb; color: #fff; border: none; padding: 12px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;">
-                        <i class="fa-solid fa-lock"></i> Update Password
-                    </button>
-                </form>
-            </div>
-        </div>
-    </div>
-<div class="view-panel" id="card-inventory-view">
+        <div id="custom-header-slot"></div>
+    <div class="view-panel" id="card-inventory-view">
         <div class="erp-form-card"><div class="erp-form-header"><span>Card Inventory Audit</span></div><div id="operatorAccordions"></div><div style="margin-top:20px; font-weight:800;">Total Card Value: <span id="grandTotalCardsVal">৳ 0.00</span></div><button class="btn-submit" onclick="saveTodayInventory()" style="background:#10b981; margin-top:10px;">Save Inventory</button></div>
     </div>
                 <!-- ==================== VIEW 1: DASHBOARD ==================== -->
@@ -4361,10 +4248,10 @@ window.openProfileModal = function() {
     document.getElementById('profBloodInp').value = d.bloodGroup || '';
     
     window.switchProfileTab('basic');
-    document.getElementById('profileModal').style.display = 'flex';
+    if (document.getElementById('profileModal')) document.getElementById('profileModal').style.display = 'flex';
 };
 
-window.closeProfileModal = () => document.getElementById('profileModal').style.display = 'none';
+window.closeProfileModal = () => { if (document.getElementById('profileModal')) document.getElementById('profileModal').style.display = 'none'; };
 
 // ৪. প্রোফাইল ট্যাব সুইচিং (Basic/Professional/Personal)
 window.switchProfileTab = (tabName) => {
@@ -4403,8 +4290,8 @@ window.confirmPasswordChange = async function() {
 };
 
 // ৬. সাইডবার এবং ক্লিক ইভেন্ট
-document.getElementById('sidebarToggle').addEventListener('click', () => sidebar.classList.toggle('collapsed'));
-document.getElementById('profileTrigger').addEventListener('click', (e) => {
+if (document.getElementById('sidebarToggle')) document.getElementById('sidebarToggle').addEventListener('click', () => sidebar.classList.toggle('collapsed'));
+if (document.getElementById('profileTrigger')) document.getElementById('profileTrigger').addEventListener('click', (e) => {
     e.stopPropagation();
 });
             
@@ -4465,7 +4352,7 @@ document.getElementById('profileTrigger').addEventListener('click', (e) => {
       
         // পেজ পুরোপুরি তৈরি হলে সব ফাংশন চালু হবে
         window.addEventListener('DOMContentLoaded', initGlobalActions);
-document.getElementById('sidebarToggle').addEventListener('click', function() {
+if (document.getElementById('sidebarToggle')) document.getElementById('sidebarToggle').addEventListener('click', function() {
     document.querySelector('.sidebar').classList.toggle('collapsed');
     console.log("Button clicked! Sidebar toggled.");
 });
