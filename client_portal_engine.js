@@ -45,7 +45,7 @@
         <style id="portal-engine-styles">
             .cp-perm-hidden { display: none !important; }
             #cp-login-gateway {
-                position: fixed; inset: 0; z-index: 99999; background: #0f172a;
+                position: fixed; inset: 0; z-index: 99999; background: #f8fafc;
                 display: flex; align-items: center; justify-content: center; padding: 20px;
             }
             .dashboard-layout { display: flex !important; min-height: 100vh !important; width: 100% !important; }
