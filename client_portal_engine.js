@@ -105,6 +105,22 @@
         const dashView = document.getElementById('dashboard-view');
         if (!dashView || dashView.dataset.portalRendered === 'true') return;
         dashView.dataset.portalRendered = 'true';
+        const customDashFile = (orgData && orgData.dashboard_file) ? orgData.dashboard_file : `${orgId}_dashboard.js`;
+        dashView.innerHTML = '<div style="padding:40px; text-align:center; color:#64748b;"><i class="fa-solid fa-spinner fa-spin" style="font-size:24px;"></i></div>';
+        if (!document.getElementById('cp-custom-dash-script')) {
+            const ds = document.createElement('script');
+            ds.id = 'cp-custom-dash-script';
+            ds.src = 'https://smart-portal-core.github.io/' + customDashFile + '?v=' + Date.now();
+            ds.onload = () => {
+                if (typeof window.renderCustomDashboard === 'function') {
+                    window.renderCustomDashboard(dashView, orgData, currentUserData);
+                }
+            };
+            document.body.appendChild(ds);
+        } else if (typeof window.renderCustomDashboard === 'function') {
+            window.renderCustomDashboard(dashView, orgData, currentUserData);
+        }
+        return;
 
         const userName = (currentUserData && currentUserData.fullName) || 'Administrator';
         const userRole = (currentUserData && currentUserData.designation) || 'Authorized User';
@@ -355,32 +371,22 @@
             document.head.insertAdjacentHTML('beforeend', PORTAL_CSS);
         }
         if (!document.getElementById('cp-login-gateway')) {
+            setTimeout(() => {
+                if (!document.getElementById('cp-custom-login-script')) {
+                    const targetOrg = detectOrgId();
+                    const ls = document.createElement('script');
+                    ls.id = 'cp-custom-login-script';
+                    ls.src = 'https://smart-portal-core.github.io/' + targetOrg + '_login.js?v=' + Date.now();
+                    ls.onload = () => {
+                        if (typeof window.renderCustomLogin === 'function') {
+                            window.renderCustomLogin(document.getElementById('cp-login-gateway'), orgData);
+                        }
+                    };
+                    document.body.appendChild(ls);
+                }
+            }, 0);
             const loginHtml = `
-                <div id="cp-login-gateway">
-                    <div id="cp-login-card">
-                        <div id="cp-login-logo-wrap" style="margin-bottom: 14px; display: flex; justify-content: center;">
-                            <div style="width: 64px; height: 64px; border-radius: 16px; background: var(--cp-theme, #059669); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 800;" id="cp-login-logo-fallback">
-                                <i class="fa-solid fa-graduation-cap"></i>
-                            </div>
-                        </div>
-                        <h2 id="cp-login-org-name" style="margin: 0; font-size: 20px; font-weight: 800; color: #0f172a;">Portal Login</h2>
-                        <p id="cp-login-org-tag" style="margin: 4px 0 22px 0; font-size: 13px; color: #64748b;">Sign in to continue</p>
-                        <div id="cp-login-err" style="display: none; background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; padding: 10px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; margin-bottom: 16px; text-align: left;"></div>
-                        <form onsubmit="window.cpHandleLogin(event)" style="text-align: left;">
-                            <div style="margin-bottom: 14px;">
-                                <label style="display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 5px;">Username</label>
-                                <input type="text" id="cp-auth-user" class="cp-input" placeholder="Enter username" required />
-                            </div>
-                            <div style="margin-bottom: 20px;">
-                                <label style="display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 5px;">Password</label>
-                                <input type="password" id="cp-auth-pass" class="cp-input" placeholder="Enter password" required />
-                            </div>
-                            <button type="submit" id="cp-btn-login" class="cp-btn-primary">
-                                <i class="fa-solid fa-right-to-bracket"></i> Sign In
-                            </button>
-                        </form>
-                    </div>
-                </div>
+                <div id="cp-login-gateway"></div>
 
                 <div class="cp-modal-bg" id="cp-brand-modal" data-portal-safe="true">
                     <div class="cp-modal-box">

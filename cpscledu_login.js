@@ -1,119 +1,42 @@
 ﻿// =========================================================
-// CPSCL Dedicated Custom Login View (Live Branded)
+// CPSCL Custom Login UI (Connected to Core Auth Engine)
 // =========================================================
-window.initTenantLogin = function(container, tenant) {
-    const tenantId = window.__TENANT_ID || 'cpscledu';
-    const tenantName = tenant.name || 'Cantonment Public School and College, Lalmonirhat';
-    const tenantLogo = tenant.logoUrl || tenant.logo || '';
-    const themeColor = tenant.themeColor || '#059669';
+window.renderCustomLogin = async function(gatewayEl, orgData) {
+    if (!gatewayEl) return;
+    if (!orgData) {
+        try {
+            const res = await fetch('https://mousumi-computer-default-rtdb.firebaseio.com/erp_tenant_system/tenants/cpscledu.json');
+            orgData = await res.json();
+        } catch(e) {}
+    }
+    const instName = (orgData && orgData.name) || 'Cantonment Public School and College, Lalmonirhat';
+    const shortName = (orgData && orgData.shortName) || 'CPSCL';
+    const logoUrl = (orgData && orgData.logoUrl) || '';
+    const theme = (orgData && orgData.themeColor) || '#059669';
 
-    container.innerHTML = `
-        <div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, ${themeColor} 100%); padding: 20px;">
-            <div style="background: rgba(255, 255, 255, 0.98); border-radius: 16px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35); width: 100%; max-width: 440px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.2);">
-                <div style="background: #0f172a; padding: 28px 24px 24px; text-align: center; color: white; border-bottom: 4px solid ${themeColor};">
-                    ${tenantLogo ? `<img src="${tenantLogo}" alt="Logo" style="width: 82px; height: 82px; border-radius: 50%; object-fit: contain; background: white; padding: 5px; box-shadow: 0 4px 12px rgba(0,0,0,0.25); margin-bottom: 12px;">` : ''}
-                    <h2 style="font-size: 17px; font-weight: 700; line-height: 1.4; color: #f8fafc; margin-bottom: 4px;">${tenantName}</h2>
-                    <p style="font-size: 13px; color: #94a3b8; font-weight: 500;">${tenant.shortName || 'CPSCL'} স্মার্ট ম্যানেজমেন্ট পোর্টাল</p>
-                </div>
-                
-                <div style="padding: 28px 26px;">
-                    <div id="loginAlert" style="display: none; padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 18px;"></div>
-                    
-                    <form id="cpsclLoginForm" onsubmit="event.preventDefault(); window.__handleCPSCLSubmit();">
-                        <div style="margin-bottom: 18px;">
-                            <label style="display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 6px;">ইউজার আইডি / ব্যবহারকারীর নাম</label>
-                            <div style="position: relative;">
-                                <i class="fa-solid fa-user" style="position: absolute; left: 14px; top: 13px; color: #94a3b8; font-size: 14px;"></i>
-                                <input type="text" id="cpsclUsername" required placeholder="আপনার ইউজারনেম দিন" style="width: 100%; padding: 11px 14px 11px 40px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 14px; outline: none; transition: border-color 0.2s;" onfocus="this.style.borderColor='${themeColor}'" onblur="this.style.borderColor='#cbd5e1'">
-                            </div>
-                        </div>
-
-                        <div style="margin-bottom: 22px;">
-                            <label style="display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 6px;">পাসওয়ার্ড</label>
-                            <div style="position: relative;">
-                                <i class="fa-solid fa-lock" style="position: absolute; left: 14px; top: 13px; color: #94a3b8; font-size: 14px;"></i>
-                                <input type="password" id="cpsclPassword" required placeholder="••••••••" style="width: 100%; padding: 11px 14px 11px 40px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 14px; outline: none; transition: border-color 0.2s;" onfocus="this.style.borderColor='${themeColor}'" onblur="this.style.borderColor='#cbd5e1'">
-                            </div>
-                        </div>
-
-                        <button type="submit" id="cpsclSubmitBtn" style="width: 100%; background: ${themeColor}; color: white; border: none; padding: 12px; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: opacity 0.2s; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);" onmouseover="this.style.opacity='0.9'" onmouseout="this.style.opacity='1'">
-                            <span>লগইন করুন</span>
-                            <i class="fa-solid fa-arrow-right"></i>
-                        </button>
-                    </form>
-                </div>
-                
-                <div style="background: #f1f5f9; padding: 14px 20px; text-align: center; border-top: 1px solid #e2e8f0; font-size: 12px; color: #64748b;">
-                    সুরক্ষিত প্রাতিষ্ঠানিক ডাটাবেজ সিস্টেম
-                </div>
+    gatewayEl.innerHTML = `
+        <div id="cp-login-card" style="background: #ffffff; width: 100%; max-width: 440px; border-radius: 18px; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.2);">
+            <div style="background: #0f172a; padding: 28px 24px 24px; text-align: center; border-bottom: 4px solid ${theme};">
+                ${logoUrl ? `<img src="${logoUrl}" alt="Logo" style="width: 82px; height: 82px; border-radius: 50%; object-fit: contain; background: #fff; padding: 5px; margin: 0 auto 12px; display: block; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">` : `<div style="width:68px;height:68px;border-radius:50%;background:${theme};color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 12px;"><i class="fa-solid fa-graduation-cap"></i></div>`}
+                <h2 id="cp-login-org-name" style="margin: 0 0 4px; font-size: 17px; font-weight: 700; color: #f8fafc; line-height: 1.4;">${instName}</h2>
+                <p id="cp-login-org-tag" style="margin: 0; font-size: 13px; color: #94a3b8;">${shortName} স্মার্ট ম্যানেজমেন্ট পোর্টাল</p>
+            </div>
+            <div style="padding: 28px 26px;">
+                <div id="cp-login-err" style="display: none; background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; padding: 10px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600; margin-bottom: 16px; text-align: left;"></div>
+                <form onsubmit="window.cpHandleLogin(event)" style="text-align: left;">
+                    <div style="margin-bottom: 16px;">
+                        <label style="display: block; font-size: 12.5px; font-weight: 700; color: #334155; margin-bottom: 6px;">ইউজার আইডি / ব্যবহারকারীর নাম</label>
+                        <input type="text" id="cp-auth-user" class="cp-input" placeholder="আপনার ইউজারনেম লিখুন" required style="width:100%; padding:11px 14px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:14px;" />
+                    </div>
+                    <div style="margin-bottom: 22px;">
+                        <label style="display: block; font-size: 12.5px; font-weight: 700; color: #334155; margin-bottom: 6px;">পাসওয়ার্ড</label>
+                        <input type="password" id="cp-auth-pass" class="cp-input" placeholder="••••••••" required style="width:100%; padding:11px 14px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:14px;" />
+                    </div>
+                    <button type="submit" id="cp-btn-login" class="cp-btn-primary" style="width:100%; background:${theme}; color:#fff; border:none; padding:12px; border-radius:8px; font-size:15px; font-weight:700; cursor:pointer;">
+                        <i class="fa-solid fa-right-to-bracket"></i> লগইন করুন
+                    </button>
+                </form>
             </div>
         </div>
     `;
-
-    window.__handleCPSCLSubmit = async function() {
-        const uInput = document.getElementById('cpsclUsername').value.trim();
-        const pInput = document.getElementById('cpsclPassword').value;
-        const btn = document.getElementById('cpsclSubmitBtn');
-        const alertBox = document.getElementById('loginAlert');
-
-        btn.disabled = true;
-        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>যাচাই করা হচ্ছে...</span>`;
-        alertBox.style.display = 'none';
-
-        try {
-            const dbUrl = `https://mousumi-computer-default-rtdb.firebaseio.com/erp_tenant_system/users/${tenantId}.json`;
-            const res = await fetch(dbUrl);
-            const users = await res.json();
-
-            let matchedUser = null;
-            if (users) {
-                for (const key of Object.keys(users)) {
-                    const u = users[key];
-                    if (u && u.username && u.username.toLowerCase() === uInput.toLowerCase()) {
-                        if (u.password === pInput) {
-                            matchedUser = { ...u, userId: key };
-                            break;
-                        }
-                    }
-                }
-            }
-
-            if (!matchedUser) {
-                alertBox.style.display = 'block';
-                alertBox.style.background = '#fee2e2';
-                alertBox.style.color = '#991b1b';
-                alertBox.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i> ইউজারনেম অথবা পাসওয়ার্ড সঠিক নয়!';
-                btn.disabled = false;
-                btn.innerHTML = `<span>লগইন করুন</span> <i class="fa-solid fa-arrow-right"></i>`;
-                return;
-            }
-
-            if (matchedUser.status === 'blocked') {
-                alertBox.style.display = 'block';
-                alertBox.style.background = '#fee2e2';
-                alertBox.style.color = '#991b1b';
-                alertBox.innerHTML = '<i class="fa-solid fa-ban"></i> আপনার একাউন্টটি সাময়িকভাবে স্থগিত রাখা হয়েছে।';
-                btn.disabled = false;
-                btn.innerHTML = `<span>লগইন করুন</span> <i class="fa-solid fa-arrow-right"></i>`;
-                return;
-            }
-
-            sessionStorage.setItem(`user_${tenantId}`, JSON.stringify(matchedUser));
-
-            await window.loadCoreCSS('cpscl_core/sidebar.css');
-            await window.loadCoreJS('cpscl_core/sidebar.js');
-            await window.loadCoreJS(tenant.dashboard_file || `${tenantId}_dashboard.js`);
-
-            if (typeof window.initTenantDashboard === 'function') {
-                window.initTenantDashboard(container, tenant, matchedUser);
-            }
-        } catch (err) {
-            alertBox.style.display = 'block';
-            alertBox.style.background = '#fef3c7';
-            alertBox.style.color = '#92400e';
-            alertBox.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> সার্ভারে সংযোগ করা যায়নি। আবার চেষ্টা করুন।';
-            btn.disabled = false;
-            btn.innerHTML = `<span>লগইন করুন</span> <i class="fa-solid fa-arrow-right"></i>`;
-        }
-    };
 };
