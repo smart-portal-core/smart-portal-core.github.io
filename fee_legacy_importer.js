@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Mousumi Computer ERP - Legacy Importer & Core Enhancement Suite
  * Features Added:
  * 1. Google Sheet Pending Importer with Pagination
@@ -21,6 +21,20 @@
     // ১. ফায়ারবেস কানেক্টর
     async function getFirebase() {
         if (firebaseCore) return firebaseCore;
+        if (typeof window.waitForAdminLogin === 'function') { await window.waitForAdminLogin(); }
+        if (window.fbDb && window.fbRef && window.fbSet && window.fbOnValue && window.fbGet) {
+            firebaseCore = {
+                db: window.fbDb,
+                ref: window.fbRef,
+                set: window.fbSet,
+                onValue: window.fbOnValue,
+                get: window.fbGet,
+                update: window.fbUpdate,
+                push: window.fbPush,
+                remove: window.fbRemove
+            };
+            return firebaseCore;
+        }
         try {
             const fbApp = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js");
             const fbDb = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js");
@@ -702,3 +716,4 @@
     });
 
 })();
+

@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Mousumi Computer ERP - Standalone Education Reports Hub
  * Engine: Native jsPDF (v2.5.1) + jspdf-autotable (v3.8.2) + SheetJS
  * Fixes:
@@ -137,6 +137,15 @@
 
     // ২. ফায়ারবেস কানেকশন
     async function getFirebaseInstance() {
+        if (firebaseCore) return firebaseCore;
+
+        if (typeof window.waitForAdminLogin === 'function') { await window.waitForAdminLogin(); }
+        // সেন্ট্রাল অথেনটিকেটেড অ্যাডমিন ব্রিজ
+        if (window.fbDb && window.fbRef && window.fbOnValue) {
+            console.log("✅ Edu Reports: সেন্ট্রাল অ্যাডমিন ব্রিজে সাথে সাথে যুক্ত হয়েছে!");
+            firebaseCore = { db: window.fbDb, ref: window.fbRef, onValue: window.fbOnValue };
+            return firebaseCore;
+        }
         if (firebaseCore) return firebaseCore;
         try {
             const fbApp = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js");
@@ -985,3 +994,6 @@ title = "PAID SETTLEMENT AUDIT REPORT";
         startObserver();
     }
 })();
+
+
+

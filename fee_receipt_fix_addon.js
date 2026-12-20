@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Mousumi Computer ERP - Fee Receipt Number Dynamic Sync Addon
  * File: fee_receipt_fix_addon.js
  * 
@@ -14,6 +14,10 @@
     // Firebase কানেক্টর
     async function getFirebaseInstance() {
         if (fbCore) return fbCore;
+        if (typeof window.waitForAdminLogin === 'function') { await window.waitForAdminLogin(); }
+        if (window.fbDb && window.fbRef && window.fbSet && window.fbGet) {
+            return { db: window.fbDb, ref: window.fbRef, set: window.fbSet, get: window.fbGet, onValue: window.fbOnValue, update: window.fbUpdate };
+        }
         try {
             const fbApp = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js");
             const fbDb = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js");
@@ -241,3 +245,4 @@
         setTimeout(repairFirebaseDataStructure, 2000);
     });
 })();
+

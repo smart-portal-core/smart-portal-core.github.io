@@ -20,6 +20,16 @@
 
     async function ensureFirebaseBridge() {
         if (fbDb && fbRef && fbSet) return true;
+
+        // ১. সেন্ট্রাল অথেনটিকেটেড অ্যাডমিন চাবি অগ্রাধিকার পাবে
+        if (window.fbDb && window.fbRef && window.fbSet) {
+            fbDb  = window.fbDb;
+            fbRef = window.fbRef;
+            fbSet = window.fbSet;
+            console.log("✅ Quick Transaction: সেন্ট্রাল অথেনটিকেটেড অ্যাডমিন ব্রিজ দিয়ে সংযুক্ত হয়েছে!");
+            return true;
+        }
+
         try {
             const fbAppModule = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js");
             const fbDbModule = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js");
@@ -1272,3 +1282,4 @@
     setTimeout(injectCleanQuickTx, 1500);
 
 })();
+

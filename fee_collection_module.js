@@ -444,6 +444,20 @@
     // ২. Firebase কানেক্টর
     async function getFirebase() {
         if (firebaseCore) return firebaseCore;
+        if (typeof window.waitForAdminLogin === 'function') { await window.waitForAdminLogin(); }
+        if (window.fbDb && window.fbRef && window.fbSet && window.fbOnValue && window.fbGet) {
+            firebaseCore = {
+                db: window.fbDb,
+                ref: window.fbRef,
+                set: window.fbSet,
+                onValue: window.fbOnValue,
+                get: window.fbGet,
+                update: window.fbUpdate,
+                push: window.fbPush,
+                remove: window.fbRemove
+            };
+            return firebaseCore;
+        }
         try {
             const fbApp = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js");
             const fbDb = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js");
@@ -753,32 +767,9 @@
 
                 <!-- PANEL 6: REPORTS HUB -->
                 <div class="view-panel" id="edu-reports-hub-view">
-                    <div class="edu-view-card">
-                        <div class="edu-card-header-clean">
-                            <h3>Reports & Export Hub</h3>
-                        </div>
-                        <div class="report-grid">
-                            <div class="report-card-item">
-                                <h4>Pending Clearance Report</h4>
-                                <p>Export all pending fees collected at shop.</p>
-                                <button class="btn-act btn-act-pay" onclick="exportDataToExcel('pending')">Export Excel</button>
-                            </div>
-                            <div class="report-card-item">
-                                <h4>Paid Settlement Report</h4>
-                                <p>Export all settled Tap payment records.</p>
-                                <button class="btn-act btn-act-pay" onclick="exportDataToExcel('paid')">Export Excel</button>
-                            </div>
-                            <div class="report-card-item">
-                                <h4>Master Due Database</h4>
-                                <p>Export master student dues.</p>
-                                <button class="btn-act btn-act-pay" onclick="exportDataToExcel('due')">Export Excel</button>
-                            </div>
-                            <div class="report-card-item">
-                                <h4>Void / Trash Log</h4>
-                                <p>Export cancelled audit logs.</p>
-                                <button class="btn-act btn-act-void" onclick="exportDataToExcel('void')">Export Excel</button>
-                            </div>
-                        </div>
+                    <div style="padding: 40px; text-align: center; color: #64748b;">
+                        <i class="fa-solid fa-circle-notch fa-spin" style="font-size: 24px; margin-bottom: 10px;"></i>
+                        <p>Loading Reports & Audit Terminal...</p>
                     </div>
                 </div>
 
@@ -1887,3 +1878,5 @@ try {
         listenFirebaseData();
     });
 })();
+
+
