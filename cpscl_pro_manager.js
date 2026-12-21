@@ -109,24 +109,36 @@
        ========================================================== */
     async function initSafeFirebase() {
         try {
-            const { initializeApp, getApps } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js");
-            const { getDatabase, ref, set, onValue } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js");
-
-            const firebaseConfig = {
-                apiKey: "AIzaSyA1PhRiTkICNCd8sA4he3ZxKjHtIzM0d5E",
-                authDomain: "mousumi-computer.firebaseapp.com",
-                databaseURL: "https://mousumi-computer-default-rtdb.firebaseio.com",
-                projectId: "mousumi-computer",
-                storageBucket: "mousumi-computer.firebasestorage.app",
-                messagingSenderId: "104820462623",
-                appId: "1:104820462623:web:e3abae9533cc841463712a",
-                measurementId: "G-EPYJ70W97Z"
-            };
-
-            const app = getApps().length > 0 ? getApps()[0] : initializeApp(firebaseConfig, "CPSCL_PRO_APP");
-            dbInstance = getDatabase(app);
-            dbRefFunc = ref;
-            dbSetFunc = set;
+            if (typeof window.waitForAdminLogin === 'function') { await window.waitForAdminLogin(); }
+            let ref, set, onValue;
+            if (window.fbDb && window.fbRef && window.fbSet && window.fbOnValue) {
+                dbInstance = window.fbDb;
+                ref = window.fbRef;
+                set = window.fbSet;
+                onValue = window.fbOnValue;
+                dbRefFunc = ref;
+                dbSetFunc = set;
+            } else {
+                const { initializeApp, getApps } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js");
+                const fbDbMod = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js");
+                const firebaseConfig = {
+                    apiKey: "AIzaSyA1PhRiTkICNCd8sA4he3ZxKjHtIzM0d5E",
+                    authDomain: "mousumi-computer.firebaseapp.com",
+                    databaseURL: "https://mousumi-computer-default-rtdb.firebaseio.com",
+                    projectId: "mousumi-computer",
+                    storageBucket: "mousumi-computer.firebasestorage.app",
+                    messagingSenderId: "104820462623",
+                    appId: "1:104820462623:web:e3abae9533cc841463712a",
+                    measurementId: "G-EPYJ70W97Z"
+                };
+                const app = getApps().length > 0 ? getApps()[0] : initializeApp(firebaseConfig, "CPSCL_PRO_APP");
+                dbInstance = fbDbMod.getDatabase(app);
+                ref = fbDbMod.ref;
+                set = fbDbMod.set;
+                onValue = fbDbMod.onValue;
+                dbRefFunc = ref;
+                dbSetFunc = set;
+            }
 
             const studentsRef = ref(dbInstance, 'cpscl/students');
             onValue(studentsRef, (snapshot) => {
