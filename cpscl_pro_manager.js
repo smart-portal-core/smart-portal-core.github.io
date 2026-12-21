@@ -172,10 +172,7 @@
                                 hasRepaired = true;
                             }
                             // ২. বোর্ড রেজাল্ট শিট থেকে আসল জিপিএ বসানো
-                            if (OFFICIAL_HSC_GPA[rStr] && (currentGpa === undefined || currentGpa === '' || currentGpa === null)) {
-                                currentGpa = OFFICIAL_HSC_GPA[rStr];
-                                hasRepaired = true;
-                            }
+                            // Admin edited GPA is permanent - no forced override
                         }
 
                         return {
