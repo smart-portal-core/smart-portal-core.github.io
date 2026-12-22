@@ -1,4 +1,4 @@
-﻿/* ==========================================================================
+/* ==========================================================================
    MOUSUMI COMPUTER - DASHBOARD ONLY WELCOME TITLE (ENGLISH & MINIMAL)
    ========================================================================== */
 
@@ -72,17 +72,7 @@ body {
     display: none !important;
 }
 
-/* ---------------- ৩. শুধুমাত্র DASHBOARD ভিউতে ওয়েলকাম বার্তা ---------------- */
-#dashboard-view::before {
-    content: "👋 Welcome, Mousumi Computer & Photocopy";
-    display: block;
-    font-size: 1.25rem;
-    font-weight: 800;
-    color: #0f172a;
-    letter-spacing: -0.3px;
-    margin-bottom: 18px;
-    padding: 4px 2px;
-}
+/* [অপসারিত] ড্যাশবোর্ড ওয়েলকাম বার্তা মুছে ফেলা হয়েছে */
 
 /* ---------------- ৪. হিরো ব্যানার (Total Net Balance) ---------------- */
 .fintech-hero-card {
