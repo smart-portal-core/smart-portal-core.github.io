@@ -1,4 +1,4 @@
-﻿/* ==========================================================================
+/* ==========================================================================
    MODULE  : CPSCL Academic ERP — Teacher Evaluation & Audit Suite
    VERSION : 3.0  (Enterprise Audit & Evaluation Edition)
    PATH    : cpscl/teacher_evaluation_manager.js
@@ -481,13 +481,16 @@
         const examParent = sub.closest("li") || sub.parentElement;
         const li = document.createElement("li");
         li.id = "te-parent-menu";
+        li.className = "trust-module-wrapper";
         li.innerHTML = `
-            <a class="trust-sub-link"
-               onclick="document.getElementById('te-submenu').style.display=document.getElementById('te-submenu').style.display==='none'?'block':'none'">
-                <span class="trust-sub-indicator"></span>
-                <span style="color:#7c3aed;">Teacher Evaluation &amp; Audit</span>
+            <a class="trust-parent-btn" onclick="this.parentElement.classList.toggle('expanded')">
+                <span class="trust-parent-left">
+                    <i class="fa-solid fa-user-check"></i>
+                    <span>Teacher Evaluation &amp; Audit</span>
+                </span>
+                <i class="fa-solid fa-chevron-down chevron-arrow"></i>
             </a>
-            <ul id="te-submenu" style="list-style:none;padding-left:14px;margin:0;display:none;">
+            <ul id="te-submenu" class="trust-submenu-box">
                 <li><a class="trust-sub-link" id="te-link-dir"    onclick="window.openTeacherEval('dir',this)"><span class="trust-sub-indicator"></span><span>Teacher Directory &amp; PIN</span></a></li>
                 <li><a class="trust-sub-link" id="te-link-audit"  onclick="window.openTeacherEval('audit',this)"><span class="trust-sub-indicator"></span><span>Marks Entry &amp; Audit Report</span></a></li>
                 <li><a class="trust-sub-link" id="te-link-rel"    onclick="window.openTeacherEval('religion',this)"><span class="trust-sub-indicator"></span><span>Student Religion Setup</span></a></li>

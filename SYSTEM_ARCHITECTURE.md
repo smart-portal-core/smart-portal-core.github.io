@@ -64,3 +64,6 @@ Owner: Mousumi Computer & Photocopy
 - তারিখ: 2026-12-23 | সংস্করণ: v1.0.4
   ফাইলসমূহ: admin.html, modules/master-config/master_config.js, SYSTEM_ARCHITECTURE.md
   বিবরণ: অপ্রয়োজনীয় Settings & Configuration মেনু (Category & Accounts, Card Management, My Profile) এবং সংশ্লিষ্ট ৩টি ভিউ প্যানেল admin.html থেকে স্থায়ীভাবে অপসারণ। ভবিষ্যতে উন্নত সংস্করণে পুনরায় তৈরি করার সিদ্ধান্ত সংবিধানে নথিভুক্ত।
+- তারিখ: 2026-12-23 | সংস্করণ: v1.0.5
+  ফাইলসমূহ: cpscl/teacher_evaluation_manager.js, SYSTEM_ARCHITECTURE.md
+  বিবরণ: Teacher Evaluation & Audit সাইডবার মেনুকে কেন্দ্রীয় sidebar.css স্ট্যান্ডার্ডে (trust-module-wrapper, আইকন, তীর চিহ্ন ও trust-submenu-box) রূপান্তর করে সাব-মেনু অ্যালাইনমেন্ট ও থিম একরূপ করা হয়েছে।
