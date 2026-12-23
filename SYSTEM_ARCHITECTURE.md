@@ -55,3 +55,6 @@ Owner: Mousumi Computer & Photocopy
 - তারিখ: 2026-12-22 | সংস্করণ: v1.0.1
   ফাইলসমূহ: clean-theme.css, admin.html
   বিবরণ: ড্যাশবোর্ডের হেডারে থাকা অপ্রয়োজনীয় CSS pseudo-element ওয়েলকাম বার্তা (#dashboard-view::before) স্থায়ীভাবে অপসারণ। admin.html এ ক্যাশ-বাস্টিং ভার্সন আপডেট।
+- তারিখ: 2026-12-23 | সংস্করণ: v1.0.2
+  ফাইলসমূহ: admin.html, layout/admin-base.css, modules/master-config/master_config.js, modules/shop-erp/inventory_dashboard.js, modules/shop-erp/customer_ledger.js
+  বিবরণ: admin.html থেকে ২,৭৮০+ লাইন আলাদা ফোল্ডারে স্থানান্তর (৪,৮০৫ থেকে ২,০২০ লাইনে হ্রাস)। দ্বৈত CSS দ্বন্দ্ব অপসারণ করে একক ডিজাইন কার্যকর এবং সেন্ট্রাল মডুলার স্টেট ব্রিজ যুক্ত।
