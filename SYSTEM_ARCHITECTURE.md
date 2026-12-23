@@ -58,3 +58,6 @@ Owner: Mousumi Computer & Photocopy
 - তারিখ: 2026-12-23 | সংস্করণ: v1.0.2
   ফাইলসমূহ: admin.html, layout/admin-base.css, modules/master-config/master_config.js, modules/shop-erp/inventory_dashboard.js, modules/shop-erp/customer_ledger.js
   বিবরণ: admin.html থেকে ২,৭৮০+ লাইন আলাদা ফোল্ডারে স্থানান্তর (৪,৮০৫ থেকে ২,০২০ লাইনে হ্রাস)। দ্বৈত CSS দ্বন্দ্ব অপসারণ করে একক ডিজাইন কার্যকর এবং সেন্ট্রাল মডুলার স্টেট ব্রিজ যুক্ত।
+- তারিখ: 2026-12-23 | সংস্করণ: v1.0.3
+  ফাইলসমূহ: layout/admin-base.css, modules/master-config/master_config.js, modules/shop-erp/inventory_dashboard.js, modules/shop-erp/customer_ledger.js, admin.html
+  বিবরণ: ভবিষ্যৎ ইউজার ও ক্লায়েন্ট সাপোর্টের জন্য layout ও modules ফাইল ৪টি mousumicomputer থেকে কেন্দ্রীয় ভাণ্ডার smart-portal-core এ স্থানান্তর। admin.html এ __loadCoreModule ও __loadCoreCSS এর মাধ্যমে সেন্ট্রাল লোডিং নিশ্চিতকরণ।
