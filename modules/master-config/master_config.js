@@ -61,7 +61,7 @@
             });
         };
 
-        document.getElementById('addCategoryForm').addEventListener('submit', async (e) => {
+        document.getElementById('addCategoryForm')?.addEventListener('submit', async (e) => {
             e.preventDefault();
             showLoader("Saving Category...");
             const editId = document.getElementById('editCatId').value;
@@ -138,7 +138,7 @@
             });
         };
 
-        document.getElementById('addAccountForm').addEventListener('submit', async (e) => {
+        document.getElementById('addAccountForm')?.addEventListener('submit', async (e) => {
             e.preventDefault();
             showLoader("Saving Account...");
             const editId = document.getElementById('editAccId').value;
@@ -332,7 +332,7 @@
             });
         };
 
-        document.getElementById('cardMasterForm').addEventListener('submit', async (e) => {
+        document.getElementById('cardMasterForm')?.addEventListener('submit', async (e) => {
             e.preventDefault();
             showLoader("Saving Card Master...");
 
