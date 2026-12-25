@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Mousumi Computer - Quick Transaction Module (Bulletproof Firebase Integration)
  * Refactored: Compact Elegant UI matching ai_studio_code.html design
  * - Segmented tabs in header, 2-row grid, inline date pills, auto-width save button
@@ -679,15 +679,20 @@
                         <i class="fa-solid fa-money-bill-transfer"></i>
                         <span>Quick Transaction</span>
                     </div>
-                    <div class="qt-segmented-control" role="tablist" aria-label="Transaction type" id="qtTypeTabs">
-                        <button type="button" role="tab" class="qt-segment-btn active" data-type="Received" onclick="window.setQuickTxType('Received')" aria-selected="true">
-                            <i class="fa-solid fa-arrow-down"></i> Received
-                        </button>
-                        <button type="button" role="tab" class="qt-segment-btn" data-type="Given" onclick="window.setQuickTxType('Given')" aria-selected="false">
-                            <i class="fa-solid fa-arrow-up"></i> Given
-                        </button>
-                        <button type="button" role="tab" class="qt-segment-btn" data-type="Expense" onclick="window.setQuickTxType('Expense')" aria-selected="false">
-                            <i class="fa-solid fa-circle-xmark"></i> Expense
+                    <div class="qt-header-right">
+                        <div class="qt-segmented-control" role="tablist" aria-label="Transaction type" id="qtTypeTabs">
+                            <button type="button" role="tab" class="qt-segment-btn active" data-type="Received" onclick="window.setQuickTxType('Received')" aria-selected="true">
+                                <i class="fa-solid fa-arrow-down"></i> Received
+                            </button>
+                            <button type="button" role="tab" class="qt-segment-btn" data-type="Given" onclick="window.setQuickTxType('Given')" aria-selected="false">
+                                <i class="fa-solid fa-arrow-up"></i> Given
+                            </button>
+                            <button type="button" role="tab" class="qt-segment-btn" data-type="Expense" onclick="window.setQuickTxType('Expense')" aria-selected="false">
+                                <i class="fa-solid fa-circle-xmark"></i> Expense
+                            </button>
+                        </div>
+                        <button type="button" class="qt-settings-btn" onclick="if(window.openExpenseLedger)window.openExpenseLedger();" style="background:#fff1f2;color:#be123c;border-color:#fecdd3;" title="Open Expense Ledger"><i class="fa-solid fa-book-open"></i> <span>খরচের খাতা</span></button> <button type="button" class="qt-settings-btn" onclick="window.openQtSettingsModal()" title="Manage Methods & Expense Categories">
+                            <i class="fa-solid fa-gear"></i> <span>Settings</span>
                         </button>
                     </div>
                 </div>
@@ -722,16 +727,15 @@
 
                         <!-- Expense Category (Shown only for Expense type) - 6 cols -->
                         <div class="qt-group-item qt-expense-wrapper" id="qtExpenseWrapper" style="grid-column: span 6; display: none;">
-                            <label>Expense Type</label>
-                            <div class="qt-expense-categories" role="group" aria-label="Expense category">
-                                <button type="button" class="qt-expense-pill active" data-category="SHOP" onclick="window.setExpenseCategory('SHOP')">
-                                    <i class="fa-solid fa-store"></i> Shop Expense
-                                </button>
-                                <button type="button" class="qt-expense-pill" data-category="PERSONAL" onclick="window.setExpenseCategory('PERSONAL')">
-                                    <i class="fa-solid fa-house"></i> Home / Personal
-                                </button>
+                            <label>Expense Category (খরচের খাত)</label>
+                            <select id="qtExpenseCategory" class="qt-pill-input qt-pill-select" onchange="window.setExpenseCategory(this.value)">
+                                <option value="SHOP" selected>দোকানের ব্যয় (Shop Expense)</option>
+                                <option value="HOME">বাড়ি খরচ (Home Expense)</option>
+                                <option value="PERSONAL">নিজের খরচ (Personal Expense)</option>
+                            </select>
+                            <div class="qt-cust-live-info" style="visibility:hidden; pointer-events:none;" aria-hidden="true">
+                                <span class="qt-due-label">Spacer</span>
                             </div>
-                            <input type="hidden" id="qtExpenseCategory" value="SHOP">
                         </div>
 
                         <!-- Amount - 3 cols -->
@@ -820,7 +824,7 @@
                                 <th class="col-party">Party / Particulars</th>
                                 <th class="col-type">Type</th>
                                 <th class="col-method">Method</th>
-                                <th class="col-amount">Amount</th>
+                                <th class="col-amount">Amount</th><th style="width:64px;text-align:center;">Action</th>
                             </tr>
                         </thead>
                         <tbody id="qtHistoryTbody"></tbody>
@@ -874,10 +878,8 @@
     // 9. Expense Category Selector
     window.setExpenseCategory = function (cat) {
         qtState.expenseCategory = cat;
-        document.getElementById('qtExpenseCategory').value = cat;
-        document.querySelectorAll('.qt-expense-pill').forEach(btn => {
-            btn.classList.toggle('active', btn.dataset.category === cat);
-        });
+        const sel = document.getElementById('qtExpenseCategory');
+        if (sel && sel.value !== cat) sel.value = cat;
     };
 
     // 10. Quick Date Setter
@@ -1037,25 +1039,29 @@
         document.getElementById('qtSummaryPopupOverlay').classList.remove('active');
     };
 
-    // 14. Inline Recent Transactions History Table
+    // 14. Inline Recent Transactions History Table (With Delete Button & All Expense Categories)
     window.renderQuickHistory = function () {
         const tbody = document.getElementById('qtHistoryTbody');
         const pagination = document.getElementById('qtHistoryPagination');
         if (!tbody || !pagination) return;
 
-        let txs = window.customerTransactions || [];
-        
+        let txs = (window.customerTransactions || []).slice();
+
         if (qtState.txType !== 'All') {
             const typeMap = { Received: 'Credit', Given: 'Debit', Expense: 'Expense' };
-            txs = txs.filter(t => t.type === typeMap[qtState.txType] || (qtState.txType === 'Expense' && (t.customerId === 'EXPENSE_SHOP' || t.customerId === 'EXPENSE_PERSONAL')));
+            txs = txs.filter(t => {
+                const isExpTx = t.type === 'Expense' || (t.customerId && String(t.customerId).startsWith('EXPENSE_'));
+                if (qtState.txType === 'Expense') return isExpTx;
+                return t.type === typeMap[qtState.txType] && !isExpTx;
+            });
         }
 
-        txs.sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
+        txs.sort((a, b) => ((b.date || '') + (b.time || '')).localeCompare((a.date || '') + (a.time || '')) || ((b.timestamp || 0) - (a.timestamp || 0)));
 
         const total = txs.length;
         const totalPages = Math.max(1, Math.ceil(total / qtState.historyPageSize));
         if (qtState.historyPage > totalPages) qtState.historyPage = totalPages;
-        
+
         const start = (qtState.historyPage - 1) * qtState.historyPageSize;
         const pageTxs = txs.slice(start, start + qtState.historyPageSize);
 
@@ -1064,31 +1070,46 @@
             let partyName = t.description || '-';
             let typeLabel = '';
             let badgeClass = '';
-            
-            if (t.customerId === 'EXPENSE_SHOP') { partyName = 'Shop Expense'; typeLabel = 'Expense'; badgeClass = 'expense'; }
-            else if (t.customerId === 'EXPENSE_PERSONAL') { partyName = 'Home / Personal'; typeLabel = 'Expense'; badgeClass = 'expense'; }
-            else {
+
+            const isExpTx = t.type === 'Expense' || (t.customerId && String(t.customerId).startsWith('EXPENSE_'));
+            if (isExpTx) {
+                const expKey = String(t.customerId || '').replace(/^EXPENSE_/, '');
+                const matchedCat = (window.__qtSettings && window.__qtSettings.expenseCategories || []).find(c => c.key === expKey);
+                if (matchedCat) partyName = matchedCat.label;
+                else if (expKey === 'SHOP') partyName = 'দোকানের ব্যয় (Shop Expense)';
+                else if (expKey === 'HOME') partyName = 'বাড়ি খরচ (Home Expense)';
+                else if (expKey === 'PERSONAL') partyName = 'নিজের খরচ (Personal Expense)';
+                else partyName = t.description || 'Expense';
+                typeLabel = 'Expense';
+                badgeClass = 'expense';
+            } else {
                 const cust = (window.customers || []).find(c => c.id === t.customerId);
                 partyName = cust ? cust.name : (t.description || 'Unknown');
                 typeLabel = t.type === 'Credit' ? 'Received' : 'Given';
                 badgeClass = typeLabel === 'Received' ? 'received' : 'given';
             }
-            
+
             const amount = t.type === 'Credit' ? t.credit : t.debit;
             const amountColor = t.type === 'Credit' ? '#16a34a' : '#dc2626';
+            const noteOrMethod = t.description || t.method || '-';
 
             rowsHtml += `
                 <tr>
-                    <td class="col-date">${t.date}</td>
+                    <td class="col-date">${t.date || ''}</td>
                     <td class="col-party" title="${partyName}">${partyName}</td>
                     <td class="col-type"><span class="qt-type-badge ${badgeClass}">${typeLabel}</span></td>
-                    <td class="col-method">${t.method}</td>
-                    <td class="col-amount" style="color: ${amountColor};">৳ ${Number(amount).toLocaleString('en-US', {minimumFractionDigits: 2})}</td>
+                    <td class="col-method" title="${noteOrMethod}">${noteOrMethod}</td>
+                    <td class="col-amount" style="color: ${amountColor};">৳ ${Number(amount || 0).toLocaleString('en-US', {minimumFractionDigits: 2})}</td>
+                    <td style="text-align:center;">
+                        <button type="button" onclick="window.deleteQuickTransaction('${t.id}')" title="Delete Transaction" style="border:none;background:#fee2e2;color:#dc2626;padding:6px 10px;border-radius:8px;cursor:pointer;font-size:0.85rem;">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </td>
                 </tr>
             `;
         });
 
-        tbody.innerHTML = rowsHtml || `<tr><td colspan="5" style="text-align:center; padding:24px; color:#9ca3af; font-size:0.9rem;">No recent transactions</td></tr>`;
+        tbody.innerHTML = rowsHtml || `<tr><td colspan="6" style="text-align:center; padding:24px; color:#9ca3af; font-size:0.9rem;">No recent transactions</td></tr>`;
 
         if (totalPages <= 1) {
             pagination.innerHTML = '';
@@ -1105,13 +1126,52 @@
         }
         pageHtml += `<button class="qt-page-btn" ${qtState.historyPage === totalPages ? 'disabled' : ''} onclick="window.setQuickHistoryPage(${qtState.historyPage + 1})" aria-label="Next"><i class="fa-solid fa-chevron-right"></i></button>`;
         pageHtml += `<span class="qt-page-info">Showing ${Math.min(start + 1, total)}–${Math.min(start + qtState.historyPageSize, total)} of ${total}</span>`;
-        
+
         pagination.innerHTML = pageHtml;
     };
 
     window.setQuickHistoryPage = function (page) {
         qtState.historyPage = page;
         window.renderQuickHistory();
+    };
+
+    window.deleteQuickTransaction = async function (txId) {
+        if (!txId) return;
+        const doDelete = async () => {
+            try {
+                if (typeof window.showLoader === 'function') window.showLoader('Deleting transaction...');
+                if (typeof window.waitForAdminLogin === 'function') await window.waitForAdminLogin();
+                if (window.fbDb && window.fbRef && window.fbRemove) {
+                    await window.fbRemove(window.fbRef(window.fbDb, 'transactions/' + txId));
+                } else if (window.fbDb && window.fbRef && window.fbSet) {
+                    await window.fbSet(window.fbRef(window.fbDb, 'transactions/' + txId), null);
+                } else {
+                    throw new Error('Firebase delete bridge unavailable');
+                }
+                window.customerTransactions = (window.customerTransactions || []).filter(t => t.id !== txId);
+                window.renderQuickHistory();
+                if (typeof window.renderExpenseLedger === 'function') window.renderExpenseLedger();
+                if (typeof window.updateDashboardCards === 'function') window.updateDashboardCards();
+                if (typeof window.renderCustomerListTable === 'function') window.renderCustomerListTable();
+                if (typeof window.hideLoader === 'function') window.hideLoader();
+                if (typeof window.qtShowToast === 'function') window.qtShowToast('লেনদেনটি মুছে ফেলা হয়েছে!', 'success');
+                else if (typeof window.showToast === 'function') window.showToast('লেনদেনটি মুছে ফেলা হয়েছে!', 'success');
+            } catch (err) {
+                if (typeof window.hideLoader === 'function') window.hideLoader();
+                if (typeof window.qtShowToast === 'function') window.qtShowToast('ডিলিট ব্যর্থ: ' + err.message, 'error');
+            }
+        };
+
+        if (typeof window.showConfirmModal === 'function') {
+            window.showConfirmModal({
+                title: 'লেনদেন ডিলিট করবেন?',
+                message: 'এই লেনদেনটি স্থায়ীভাবে মুছে যাবে এবং ব্যালেন্স আপডেট হবে।',
+                confirmText: 'হ্যাঁ, ডিলিট করুন',
+                onConfirm: doDelete
+            });
+        } else if (confirm('এই লেনদেনটি স্থায়ীভাবে ডিলিট করতে চান?')) {
+            await doDelete();
+        }
     };
 
     window.toggleQuickHistory = function () {
@@ -1160,14 +1220,8 @@
 
         if (typeof window.showLoader === 'function') window.showLoader('Saving transaction...');
 
-        // Build description
-        let finalDesc = descInput;
-        if (!finalDesc) {
-            if (txType === 'Received') finalDesc = 'Money Received';
-            else if (txType === 'Given') finalDesc = 'Payment Made';
-            else finalDesc = qtState.expenseCategory === 'SHOP' ? 'Shop Expense' : 'Personal Expense';
-        }
-        finalDesc += ` (${method})`;
+        // Build clean description: Method alone, or Method / Note
+        let finalDesc = descInput ? `${method} / ${descInput}` : `${method}`;
         if (isBackdated) finalDesc += ' [Ledger Only]';
 
         const now = new Date();
@@ -1283,3 +1337,294 @@
 
 })();
 
+
+/* ==========================================================================
+   QUICK TRANSACTION V2 ENHANCEMENTS: LARGER FONTS + DYNAMIC SETTINGS ENGINE
+   ========================================================================== */
+(function () {
+    'use strict';
+
+    const DEFAULT_METHODS = ['Cash', 'bKash', 'Nagad', 'Rocket', 'Upay', 'Bank'];
+    const DEFAULT_EXPENSES = [
+        { key: 'SHOP',     label: 'দোকানের ব্যয় (Shop Expense)' },
+        { key: 'HOME',     label: 'বাড়ি খরচ (Home Expense)' },
+        { key: 'PERSONAL', label: 'নিজের খরচ (Personal Expense)' }
+    ];
+
+    window.__qtSettings = {
+        methods: DEFAULT_METHODS.slice(),
+        expenseCategories: DEFAULT_EXPENSES.map(x => ({ ...x }))
+    };
+
+    // ১. বড় ও স্পষ্ট ফন্ট + সেটিংস পপআপ স্টাইল
+    if (!document.getElementById('qt-v2-enhancements')) {
+        const st = document.createElement('style');
+        st.id = 'qt-v2-enhancements';
+        st.textContent = `
+            #cust-quick-tx-section .qt-header-left { font-size: 1.15rem !important; font-weight: 800 !important; }
+            #cust-quick-tx-section .qt-header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+            #cust-quick-tx-section .qt-segment-btn { font-size: 0.9rem !important; padding: 8px 16px !important; font-weight: 700 !important; }
+            #cust-quick-tx-section .qt-group-item label { font-size: 0.84rem !important; font-weight: 700 !important; margin-bottom: 6px !important; color: #334155 !important; }
+            #cust-quick-tx-section .qt-pill-input,
+            #cust-quick-tx-section .qt-pill-select { font-size: 1rem !important; min-height: 44px !important; padding: 9px 14px !important; }
+            #cust-quick-tx-section .qt-pill-input::placeholder { font-size: 0.95rem !important; }
+            #cust-quick-tx-section .qt-search-item-name { font-size: 0.98rem !important; }
+            #cust-quick-tx-section .qt-search-item-phone { font-size: 0.84rem !important; }
+            #cust-quick-tx-section .qt-due-label { font-size: 0.88rem !important; }
+            #cust-quick-tx-section .qt-due-value { font-size: 1.08rem !important; }
+            #cust-quick-tx-section .qt-btn-view-summary { font-size: 0.84rem !important; padding: 5px 11px !important; }
+            #cust-quick-tx-section .qt-date-pick { font-size: 0.82rem !important; padding: 6px 11px !important; }
+            #cust-quick-tx-section #qtCleanSubmitBtn { font-size: 1rem !important; padding: 11px 24px !important; }
+            #cust-quick-tx-section .qt-history-title { font-size: 1.05rem !important; }
+            #cust-quick-tx-section .qt-table thead th { font-size: 0.82rem !important; padding: 11px 12px !important; }
+            #cust-quick-tx-section .qt-table tbody td { font-size: 0.94rem !important; padding: 11px 12px !important; }
+            #cust-quick-tx-section .qt-type-badge { font-size: 0.8rem !important; padding: 4px 10px !important; }
+
+            .qt-settings-btn {
+                display: inline-flex; align-items: center; gap: 6px;
+                background: #f8fafc; color: #334155; border: 1px solid #cbd5e1;
+                padding: 8px 14px; border-radius: 999px; font-size: 0.88rem;
+                font-weight: 700; cursor: pointer; transition: all 0.18s ease;
+            }
+            .qt-settings-btn:hover { background: #e2e8f0; color: #0f172a; border-color: #94a3b8; }
+
+            .qt-settings-overlay {
+                position: fixed; inset: 0; background: rgba(15,23,42,0.45);
+                backdrop-filter: blur(2px); z-index: 99999; display: none;
+                align-items: center; justify-content: center; padding: 16px;
+            }
+            .qt-settings-overlay.open { display: flex; }
+            .qt-settings-modal {
+                background: #fff; width: 100%; max-width: 560px; border-radius: 16px;
+                border: 1px solid #e2e8f0; box-shadow: 0 20px 50px rgba(15,23,42,0.2);
+                overflow: hidden; max-height: 90vh; display: flex; flex-direction: column;
+            }
+            .qt-settings-head {
+                display: flex; align-items: center; justify-content: space-between;
+                padding: 16px 20px; border-bottom: 1px solid #e2e8f0; background: #f8fafc;
+            }
+            .qt-settings-head h3 { margin: 0; font-size: 1.1rem; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 8px; }
+            .qt-settings-close { border: none; background: transparent; font-size: 1.25rem; color: #64748b; cursor: pointer; padding: 4px 8px; border-radius: 8px; }
+            .qt-settings-close:hover { background: #e2e8f0; color: #0f172a; }
+            .qt-settings-body { padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 22px; }
+            .qt-settings-sec h4 { margin: 0 0 10px 0; font-size: 0.96rem; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 7px; }
+            .qt-settings-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+            .qt-settings-chip {
+                display: inline-flex; align-items: center; gap: 8px;
+                background: #f1f5f9; border: 1px solid #cbd5e1; color: #0f172a;
+                padding: 6px 12px; border-radius: 999px; font-size: 0.9rem; font-weight: 600;
+            }
+            .qt-settings-chip button {
+                border: none; background: transparent; color: #ef4444; cursor: pointer;
+                font-size: 0.95rem; font-weight: 800; line-height: 1; padding: 0 2px;
+            }
+            .qt-settings-chip button:hover { color: #b91c1c; }
+            .qt-settings-add-row { display: flex; gap: 8px; }
+            .qt-settings-add-row input {
+                flex: 1; border: 1px solid #cbd5e1; border-radius: 10px;
+                padding: 9px 12px; font-size: 0.95rem; outline: none;
+            }
+            .qt-settings-add-row input:focus { border-color: #0284c7; box-shadow: 0 0 0 3px rgba(2,132,199,0.15); }
+            .qt-settings-add-row button {
+                background: #0284c7; color: #fff; border: none; border-radius: 10px;
+                padding: 9px 16px; font-size: 0.92rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+            }
+            .qt-settings-add-row button:hover { background: #0369a1; }
+        `;
+        document.head.appendChild(st);
+    }
+
+    function notify(msg, type) {
+        if (typeof window.qtShowToast === 'function') window.qtShowToast(msg, type || 'success');
+        else if (typeof window.showToast === 'function') window.showToast(msg, type || 'success');
+    }
+
+    function applyDropdowns() {
+        const mSel = document.getElementById('qtCleanPaymentMethod');
+        if (mSel) {
+            const prev = mSel.value;
+            mSel.innerHTML = '';
+            window.__qtSettings.methods.forEach(m => {
+                const opt = document.createElement('option');
+                opt.value = m;
+                opt.textContent = m;
+                mSel.appendChild(opt);
+            });
+            if (window.__qtSettings.methods.includes(prev)) mSel.value = prev;
+        }
+
+        const eSel = document.getElementById('qtExpenseCategory');
+        if (eSel) {
+            const prevE = eSel.value;
+            eSel.innerHTML = '';
+            window.__qtSettings.expenseCategories.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c.key;
+                opt.textContent = c.label;
+                eSel.appendChild(opt);
+            });
+            const exists = window.__qtSettings.expenseCategories.some(c => c.key === prevE);
+            eSel.value = exists ? prevE : (window.__qtSettings.expenseCategories[0] ? window.__qtSettings.expenseCategories[0].key : 'SHOP');
+            if (typeof window.setExpenseCategory === 'function') window.setExpenseCategory(eSel.value);
+        }
+    }
+
+    function renderSettingsModalLists() {
+        const mWrap = document.getElementById('qtSettingsMethodsList');
+        if (mWrap) {
+            mWrap.innerHTML = '';
+            window.__qtSettings.methods.forEach((m, idx) => {
+                const chip = document.createElement('span');
+                chip.className = 'qt-settings-chip';
+                chip.innerHTML = `<span>${m}</span><button type="button" onclick="window.removeQtMethod(${idx})" title="Remove">×</button>`;
+                mWrap.appendChild(chip);
+            });
+        }
+        const eWrap = document.getElementById('qtSettingsExpensesList');
+        if (eWrap) {
+            eWrap.innerHTML = '';
+            window.__qtSettings.expenseCategories.forEach((c, idx) => {
+                const chip = document.createElement('span');
+                chip.className = 'qt-settings-chip';
+                chip.innerHTML = `<span>${c.label}</span><button type="button" onclick="window.removeQtExpenseCat(${idx})" title="Remove">×</button>`;
+                eWrap.appendChild(chip);
+            });
+        }
+    }
+
+    async function saveQtSettingsToCloud() {
+        applyDropdowns();
+        renderSettingsModalLists();
+        try {
+            if (typeof window.waitForAdminLogin === 'function') await window.waitForAdminLogin();
+            if (window.fbDb && window.fbRef && window.fbSet) {
+                await window.fbSet(window.fbRef(window.fbDb, 'erp/quickTxSettings'), {
+                    methods: window.__qtSettings.methods,
+                    expenseCategories: window.__qtSettings.expenseCategories
+                });
+                notify('Settings saved!', 'success');
+            } else {
+                notify('Firebase bridge unavailable', 'error');
+            }
+        } catch (err) {
+            console.error('QuickTx Settings save error:', err);
+            notify('Failed to save settings', 'error');
+        }
+    }
+
+    function ensureSettingsModal() {
+        if (document.getElementById('qtSettingsModal')) return;
+        const div = document.createElement('div');
+        div.id = 'qtSettingsModal';
+        div.className = 'qt-settings-overlay';
+        div.onclick = (e) => { if (e.target === div) window.closeQtSettingsModal(); };
+        div.innerHTML = `
+            <div class="qt-settings-modal">
+                <div class="qt-settings-head">
+                    <h3><i class="fa-solid fa-gear" style="color:#0284c7;"></i> Quick Transaction Settings</h3>
+                    <button type="button" class="qt-settings-close" onclick="window.closeQtSettingsModal()">✕</button>
+                </div>
+                <div class="qt-settings-body">
+                    <div class="qt-settings-sec">
+                        <h4><i class="fa-solid fa-wallet" style="color:#10b981;"></i> Payment Methods (পেমেন্ট মাধ্যম)</h4>
+                        <div class="qt-settings-chips" id="qtSettingsMethodsList"></div>
+                        <div class="qt-settings-add-row">
+                            <input type="text" id="qtNewMethodInput" placeholder="নতুন মেথড লিখুন (যেমন: Tap, Card, City Bank)" onkeydown="if(event.key==='Enter'){event.preventDefault();window.addQtMethod();}">
+                            <button type="button" onclick="window.addQtMethod()">+ Add</button>
+                        </div>
+                    </div>
+                    <div class="qt-settings-sec">
+                        <h4><i class="fa-solid fa-tags" style="color:#f43f5e;"></i> Expense Categories (খরচের খাত)</h4>
+                        <div class="qt-settings-chips" id="qtSettingsExpensesList"></div>
+                        <div class="qt-settings-add-row">
+                            <input type="text" id="qtNewExpenseInput" placeholder="নতুন খরচের খাত লিখুন (যেমন: বিদ্যুৎ বিল, নাস্তা)" onkeydown="if(event.key==='Enter'){event.preventDefault();window.addQtExpenseCat();}">
+                            <button type="button" onclick="window.addQtExpenseCat()">+ Add</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(div);
+    }
+
+    window.openQtSettingsModal = function () {
+        ensureSettingsModal();
+        renderSettingsModalLists();
+        document.getElementById('qtSettingsModal').classList.add('open');
+    };
+    window.closeQtSettingsModal = function () {
+        const m = document.getElementById('qtSettingsModal');
+        if (m) m.classList.remove('open');
+    };
+    window.addQtMethod = async function () {
+        const inp = document.getElementById('qtNewMethodInput');
+        const val = (inp.value || '').trim();
+        if (!val) return;
+        if (window.__qtSettings.methods.some(m => m.toLowerCase() === val.toLowerCase())) {
+            notify('Method already exists', 'warning');
+            return;
+        }
+        window.__qtSettings.methods.push(val);
+        inp.value = '';
+        await saveQtSettingsToCloud();
+    };
+    window.removeQtMethod = async function (idx) {
+        if (window.__qtSettings.methods.length <= 1) {
+            notify('At least 1 payment method is required', 'warning');
+            return;
+        }
+        window.__qtSettings.methods.splice(idx, 1);
+        await saveQtSettingsToCloud();
+    };
+    window.addQtExpenseCat = async function () {
+        const inp = document.getElementById('qtNewExpenseInput');
+        const label = (inp.value || '').trim();
+        if (!label) return;
+        if (window.__qtSettings.expenseCategories.some(c => c.label.toLowerCase() === label.toLowerCase())) {
+            notify('Category already exists', 'warning');
+            return;
+        }
+        const asciiSlug = label.replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '').toUpperCase();
+        const key = asciiSlug && asciiSlug.length >= 2 ? asciiSlug : ('CAT_' + Date.now().toString(36).toUpperCase());
+        window.__qtSettings.expenseCategories.push({ key, label });
+        inp.value = '';
+        await saveQtSettingsToCloud();
+    };
+    window.removeQtExpenseCat = async function (idx) {
+        if (window.__qtSettings.expenseCategories.length <= 1) {
+            notify('At least 1 expense category is required', 'warning');
+            return;
+        }
+        window.__qtSettings.expenseCategories.splice(idx, 1);
+        await saveQtSettingsToCloud();
+    };
+
+    async function initQtSettingsSync() {
+        applyDropdowns();
+        try {
+            if (typeof window.waitForAdminLogin === 'function') await window.waitForAdminLogin();
+            const timer = setInterval(() => {
+                if (window.fbDb && window.fbRef && window.fbOnValue) {
+                    clearInterval(timer);
+                    window.fbOnValue(window.fbRef(window.fbDb, 'erp/quickTxSettings'), (snap) => {
+                        const d = snap.val();
+                        if (d) {
+                            if (Array.isArray(d.methods) && d.methods.length > 0) window.__qtSettings.methods = d.methods;
+                            if (Array.isArray(d.expenseCategories) && d.expenseCategories.length > 0) window.__qtSettings.expenseCategories = d.expenseCategories;
+                            applyDropdowns();
+                            renderSettingsModalLists();
+                        }
+                    });
+                }
+            }, 300);
+        } catch (e) {}
+    }
+
+    // DOM প্রস্তুত হলে চালু করা
+    const waitDom = setInterval(() => {
+        if (document.getElementById('qtCleanPaymentMethod') && document.getElementById('qtExpenseCategory')) {
+            clearInterval(waitDom);
+            initQtSettingsSync();
+        }
+    }, 300);
+})();

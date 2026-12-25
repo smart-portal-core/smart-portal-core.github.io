@@ -67,3 +67,6 @@ Owner: Mousumi Computer & Photocopy
 - তারিখ: 2026-12-23 | সংস্করণ: v1.0.5
   ফাইলসমূহ: cpscl/teacher_evaluation_manager.js, SYSTEM_ARCHITECTURE.md
   বিবরণ: Teacher Evaluation & Audit সাইডবার মেনুকে কেন্দ্রীয় sidebar.css স্ট্যান্ডার্ডে (trust-module-wrapper, আইকন, তীর চিহ্ন ও trust-submenu-box) রূপান্তর করে সাব-মেনু অ্যালাইনমেন্ট ও থিম একরূপ করা হয়েছে।
+- তারিখ: 2026-12-26 | সংস্করণ: v1.0.6
+  ফাইলসমূহ: quick_transaction_module.js, modules/shop-erp/expense_ledger_module.js, admin.html, SYSTEM_ARCHITECTURE.md
+  বিবরণ: Quick Transaction স্ক্রিনে ফন্ট বড় করা, Expense ট্যাবে একরকম ড্রপডাউন (দোকানের ব্যয়, বাড়ি খরচ, নিজের খরচ), হেডারে কাস্টম Settings পপআপ (erp/quickTxSettings), পরিষ্কার Method/Note বিবরণ, সরাসরি Delete বাটন এবং নতুন পূর্ণাঙ্গ 'খরচের খাতা (Expense Ledger)' মডিউল যুক্ত করা হয়েছে।
