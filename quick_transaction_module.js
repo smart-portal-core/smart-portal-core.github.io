@@ -691,7 +691,7 @@
                                 <i class="fa-solid fa-circle-xmark"></i> Expense
                             </button>
                         </div>
-                        <button type="button" class="qt-settings-btn" onclick="if(window.openExpenseLedger)window.openExpenseLedger();" style="background:#fff1f2;color:#be123c;border-color:#fecdd3;" title="Open Expense Ledger"><i class="fa-solid fa-book-open"></i> <span>খরচের খাতা</span></button> <button type="button" class="qt-settings-btn" onclick="window.openQtSettingsModal()" title="Manage Methods & Expense Categories">
+                        <button type="button" class="qt-settings-btn" onclick="if(window.openExpenseLedger)window.openExpenseLedger();" style="background:#ecfdf5;color:#047857;border-color:#a7f3d0;" title="Open Expense Ledger"><i class="fa-solid fa-book-open"></i> <span>Expense Ledger</span></button> <button type="button" class="qt-settings-btn" onclick="window.openQtSettingsModal()" title="Manage Methods & Expense Categories">
                             <i class="fa-solid fa-gear"></i> <span>Settings</span>
                         </button>
                     </div>
@@ -727,11 +727,11 @@
 
                         <!-- Expense Category (Shown only for Expense type) - 6 cols -->
                         <div class="qt-group-item qt-expense-wrapper" id="qtExpenseWrapper" style="grid-column: span 6; display: none;">
-                            <label>Expense Category (খরচের খাত)</label>
+                            <label>Expense Category</label>
                             <select id="qtExpenseCategory" class="qt-pill-input qt-pill-select" onchange="window.setExpenseCategory(this.value)">
-                                <option value="SHOP" selected>দোকানের ব্যয় (Shop Expense)</option>
-                                <option value="HOME">বাড়ি খরচ (Home Expense)</option>
-                                <option value="PERSONAL">নিজের খরচ (Personal Expense)</option>
+                                <option value="SHOP" selected>Shop Expense</option>
+                                <option value="HOME">Home Expense</option>
+                                <option value="PERSONAL">Personal Expense</option>
                             </select>
                             <div class="qt-cust-live-info" style="visibility:hidden; pointer-events:none;" aria-hidden="true">
                                 <span class="qt-due-label">Spacer</span>
@@ -1076,9 +1076,9 @@
                 const expKey = String(t.customerId || '').replace(/^EXPENSE_/, '');
                 const matchedCat = (window.__qtSettings && window.__qtSettings.expenseCategories || []).find(c => c.key === expKey);
                 if (matchedCat) partyName = matchedCat.label;
-                else if (expKey === 'SHOP') partyName = 'দোকানের ব্যয় (Shop Expense)';
-                else if (expKey === 'HOME') partyName = 'বাড়ি খরচ (Home Expense)';
-                else if (expKey === 'PERSONAL') partyName = 'নিজের খরচ (Personal Expense)';
+                else if (expKey === 'SHOP') partyName = 'Shop Expense';
+                else if (expKey === 'HOME') partyName = 'Home Expense';
+                else if (expKey === 'PERSONAL') partyName = 'Personal Expense';
                 else partyName = t.description || 'Expense';
                 typeLabel = 'Expense';
                 badgeClass = 'expense';
@@ -1154,22 +1154,22 @@
                 if (typeof window.updateDashboardCards === 'function') window.updateDashboardCards();
                 if (typeof window.renderCustomerListTable === 'function') window.renderCustomerListTable();
                 if (typeof window.hideLoader === 'function') window.hideLoader();
-                if (typeof window.qtShowToast === 'function') window.qtShowToast('লেনদেনটি মুছে ফেলা হয়েছে!', 'success');
-                else if (typeof window.showToast === 'function') window.showToast('লেনদেনটি মুছে ফেলা হয়েছে!', 'success');
+                if (typeof window.qtShowToast === 'function') window.qtShowToast('Transaction deleted successfully!', 'success');
+                else if (typeof window.showToast === 'function') window.showToast('Transaction deleted successfully!', 'success');
             } catch (err) {
                 if (typeof window.hideLoader === 'function') window.hideLoader();
-                if (typeof window.qtShowToast === 'function') window.qtShowToast('ডিলিট ব্যর্থ: ' + err.message, 'error');
+                if (typeof window.qtShowToast === 'function') window.qtShowToast('Delete failed: ' + err.message, 'error');
             }
         };
 
         if (typeof window.showConfirmModal === 'function') {
             window.showConfirmModal({
-                title: 'লেনদেন ডিলিট করবেন?',
-                message: 'এই লেনদেনটি স্থায়ীভাবে মুছে যাবে এবং ব্যালেন্স আপডেট হবে।',
-                confirmText: 'হ্যাঁ, ডিলিট করুন',
+                title: 'Delete Transaction?',
+                message: 'This transaction will be permanently deleted and balances will be recalculated.',
+                confirmText: 'Yes, Delete',
                 onConfirm: doDelete
             });
-        } else if (confirm('এই লেনদেনটি স্থায়ীভাবে ডিলিট করতে চান?')) {
+        } else if (confirm('Are you sure you want to permanently delete this transaction?')) {
             await doDelete();
         }
     };
@@ -1339,16 +1339,16 @@
 
 
 /* ==========================================================================
-   QUICK TRANSACTION V2 ENHANCEMENTS: LARGER FONTS + DYNAMIC SETTINGS ENGINE
+   QUICK TRANSACTION V2.1: LARGER FONTS + ALIGNMENT + EMERALD SETTINGS (100% ENGLISH)
    ========================================================================== */
 (function () {
     'use strict';
 
     const DEFAULT_METHODS = ['Cash', 'bKash', 'Nagad', 'Rocket', 'Upay', 'Bank'];
     const DEFAULT_EXPENSES = [
-        { key: 'SHOP',     label: 'দোকানের ব্যয় (Shop Expense)' },
-        { key: 'HOME',     label: 'বাড়ি খরচ (Home Expense)' },
-        { key: 'PERSONAL', label: 'নিজের খরচ (Personal Expense)' }
+        { key: 'SHOP',     label: 'Shop Expense' },
+        { key: 'HOME',     label: 'Home Expense' },
+        { key: 'PERSONAL', label: 'Personal Expense' }
     ];
 
     window.__qtSettings = {
@@ -1356,7 +1356,6 @@
         expenseCategories: DEFAULT_EXPENSES.map(x => ({ ...x }))
     };
 
-    // ১. বড় ও স্পষ্ট ফন্ট + সেটিংস পপআপ স্টাইল
     if (!document.getElementById('qt-v2-enhancements')) {
         const st = document.createElement('style');
         st.id = 'qt-v2-enhancements';
@@ -1364,17 +1363,33 @@
             #cust-quick-tx-section .qt-header-left { font-size: 1.15rem !important; font-weight: 800 !important; }
             #cust-quick-tx-section .qt-header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
             #cust-quick-tx-section .qt-segment-btn { font-size: 0.9rem !important; padding: 8px 16px !important; font-weight: 700 !important; }
-            #cust-quick-tx-section .qt-group-item label { font-size: 0.84rem !important; font-weight: 700 !important; margin-bottom: 6px !important; color: #334155 !important; }
+
+            /* Pixel-Perfect Grid Alignment across Customer, Expense, Amount, Method, Date & Note */
+            #cust-quick-tx-section .qt-form-grid { align-items: start !important; }
+            #cust-quick-tx-section .qt-group-item { justify-content: flex-start !important; align-self: start !important; gap: 0 !important; }
+            #cust-quick-tx-section .qt-group-item label {
+                font-size: 0.82rem !important; font-weight: 700 !important;
+                line-height: 20px !important; min-height: 20px !important;
+                margin: 0 0 6px 0 !important; display: flex !important; align-items: center !important;
+                color: #334155 !important; white-space: nowrap !important;
+            }
+            #cust-quick-tx-section .qt-search-wrapper { margin: 0 !important; padding: 0 !important; width: 100%; }
             #cust-quick-tx-section .qt-pill-input,
-            #cust-quick-tx-section .qt-pill-select { font-size: 1rem !important; min-height: 44px !important; padding: 9px 14px !important; }
-            #cust-quick-tx-section .qt-pill-input::placeholder { font-size: 0.95rem !important; }
+            #cust-quick-tx-section .qt-pill-select {
+                font-size: 0.98rem !important; height: 44px !important;
+                min-height: 44px !important; max-height: 44px !important;
+                padding: 8px 14px !important; margin: 0 !important;
+                box-sizing: border-box !important; line-height: 1.25 !important;
+            }
+            #cust-quick-tx-section .qt-pill-input::placeholder { font-size: 0.94rem !important; }
+            #cust-quick-tx-section .qt-date-input-group { align-items: center !important; }
             #cust-quick-tx-section .qt-search-item-name { font-size: 0.98rem !important; }
             #cust-quick-tx-section .qt-search-item-phone { font-size: 0.84rem !important; }
-            #cust-quick-tx-section .qt-due-label { font-size: 0.88rem !important; }
-            #cust-quick-tx-section .qt-due-value { font-size: 1.08rem !important; }
-            #cust-quick-tx-section .qt-btn-view-summary { font-size: 0.84rem !important; padding: 5px 11px !important; }
+            #cust-quick-tx-section .qt-due-label { font-size: 0.86rem !important; }
+            #cust-quick-tx-section .qt-due-value { font-size: 1.06rem !important; }
+            #cust-quick-tx-section .qt-btn-view-summary { font-size: 0.82rem !important; padding: 5px 11px !important; }
             #cust-quick-tx-section .qt-date-pick { font-size: 0.82rem !important; padding: 6px 11px !important; }
-            #cust-quick-tx-section #qtCleanSubmitBtn { font-size: 1rem !important; padding: 11px 24px !important; }
+            #cust-quick-tx-section #qtCleanSubmitBtn { font-size: 0.98rem !important; padding: 11px 24px !important; }
             #cust-quick-tx-section .qt-history-title { font-size: 1.05rem !important; }
             #cust-quick-tx-section .qt-table thead th { font-size: 0.82rem !important; padding: 11px 12px !important; }
             #cust-quick-tx-section .qt-table tbody td { font-size: 0.94rem !important; padding: 11px 12px !important; }
@@ -1386,7 +1401,7 @@
                 padding: 8px 14px; border-radius: 999px; font-size: 0.88rem;
                 font-weight: 700; cursor: pointer; transition: all 0.18s ease;
             }
-            .qt-settings-btn:hover { background: #e2e8f0; color: #0f172a; border-color: #94a3b8; }
+            .qt-settings-btn:hover { background: #ecfdf5; color: #047857; border-color: #6ee7b7; }
 
             .qt-settings-overlay {
                 position: fixed; inset: 0; background: rgba(15,23,42,0.45);
@@ -1403,33 +1418,33 @@
                 display: flex; align-items: center; justify-content: space-between;
                 padding: 16px 20px; border-bottom: 1px solid #e2e8f0; background: #f8fafc;
             }
-            .qt-settings-head h3 { margin: 0; font-size: 1.1rem; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 8px; }
+            .qt-settings-head h3 { margin: 0; font-size: 1.08rem; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 8px; }
             .qt-settings-close { border: none; background: transparent; font-size: 1.25rem; color: #64748b; cursor: pointer; padding: 4px 8px; border-radius: 8px; }
             .qt-settings-close:hover { background: #e2e8f0; color: #0f172a; }
             .qt-settings-body { padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 22px; }
-            .qt-settings-sec h4 { margin: 0 0 10px 0; font-size: 0.96rem; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 7px; }
+            .qt-settings-sec h4 { margin: 0 0 10px 0; font-size: 0.95rem; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 7px; }
             .qt-settings-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
             .qt-settings-chip {
                 display: inline-flex; align-items: center; gap: 8px;
-                background: #f1f5f9; border: 1px solid #cbd5e1; color: #0f172a;
-                padding: 6px 12px; border-radius: 999px; font-size: 0.9rem; font-weight: 600;
+                background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46;
+                padding: 6px 12px; border-radius: 999px; font-size: 0.88rem; font-weight: 600;
             }
             .qt-settings-chip button {
-                border: none; background: transparent; color: #ef4444; cursor: pointer;
+                border: none; background: transparent; color: #dc2626; cursor: pointer;
                 font-size: 0.95rem; font-weight: 800; line-height: 1; padding: 0 2px;
             }
-            .qt-settings-chip button:hover { color: #b91c1c; }
+            .qt-settings-chip button:hover { color: #991b1b; }
             .qt-settings-add-row { display: flex; gap: 8px; }
             .qt-settings-add-row input {
                 flex: 1; border: 1px solid #cbd5e1; border-radius: 10px;
-                padding: 9px 12px; font-size: 0.95rem; outline: none;
+                padding: 9px 12px; font-size: 0.94rem; outline: none;
             }
-            .qt-settings-add-row input:focus { border-color: #0284c7; box-shadow: 0 0 0 3px rgba(2,132,199,0.15); }
+            .qt-settings-add-row input:focus { border-color: #059669; box-shadow: 0 0 0 3px rgba(5,150,105,0.15); }
             .qt-settings-add-row button {
-                background: #0284c7; color: #fff; border: none; border-radius: 10px;
+                background: #059669; color: #fff; border: none; border-radius: 10px;
                 padding: 9px 16px; font-size: 0.92rem; font-weight: 700; cursor: pointer; white-space: nowrap;
             }
-            .qt-settings-add-row button:hover { background: #0369a1; }
+            .qt-settings-add-row button:hover { background: #047857; }
         `;
         document.head.appendChild(st);
     }
@@ -1437,6 +1452,14 @@
     function notify(msg, type) {
         if (typeof window.qtShowToast === 'function') window.qtShowToast(msg, type || 'success');
         else if (typeof window.showToast === 'function') window.showToast(msg, type || 'success');
+    }
+
+    function cleanEnglishCatLabel(c) {
+        if (!c || !c.key) return c;
+        if (c.key === 'SHOP' && /দোকান/.test(c.label)) return { key: 'SHOP', label: 'Shop Expense' };
+        if (c.key === 'HOME' && /বাড়ি|বাড়ি/.test(c.label)) return { key: 'HOME', label: 'Home Expense' };
+        if (c.key === 'PERSONAL' && /নিজের/.test(c.label)) return { key: 'PERSONAL', label: 'Personal Expense' };
+        return c;
     }
 
     function applyDropdowns() {
@@ -1502,7 +1525,7 @@
                     methods: window.__qtSettings.methods,
                     expenseCategories: window.__qtSettings.expenseCategories
                 });
-                notify('Settings saved!', 'success');
+                notify('Settings saved successfully!', 'success');
             } else {
                 notify('Firebase bridge unavailable', 'error');
             }
@@ -1521,23 +1544,23 @@
         div.innerHTML = `
             <div class="qt-settings-modal">
                 <div class="qt-settings-head">
-                    <h3><i class="fa-solid fa-gear" style="color:#0284c7;"></i> Quick Transaction Settings</h3>
+                    <h3><i class="fa-solid fa-gear" style="color:#059669;"></i> Quick Transaction Settings</h3>
                     <button type="button" class="qt-settings-close" onclick="window.closeQtSettingsModal()">✕</button>
                 </div>
                 <div class="qt-settings-body">
                     <div class="qt-settings-sec">
-                        <h4><i class="fa-solid fa-wallet" style="color:#10b981;"></i> Payment Methods (পেমেন্ট মাধ্যম)</h4>
+                        <h4><i class="fa-solid fa-wallet" style="color:#059669;"></i> Payment Methods</h4>
                         <div class="qt-settings-chips" id="qtSettingsMethodsList"></div>
                         <div class="qt-settings-add-row">
-                            <input type="text" id="qtNewMethodInput" placeholder="নতুন মেথড লিখুন (যেমন: Tap, Card, City Bank)" onkeydown="if(event.key==='Enter'){event.preventDefault();window.addQtMethod();}">
+                            <input type="text" id="qtNewMethodInput" placeholder="Add new method (e.g. Tap, Card, City Bank)" onkeydown="if(event.key==='Enter'){event.preventDefault();window.addQtMethod();}">
                             <button type="button" onclick="window.addQtMethod()">+ Add</button>
                         </div>
                     </div>
                     <div class="qt-settings-sec">
-                        <h4><i class="fa-solid fa-tags" style="color:#f43f5e;"></i> Expense Categories (খরচের খাত)</h4>
+                        <h4><i class="fa-solid fa-tags" style="color:#059669;"></i> Expense Categories</h4>
                         <div class="qt-settings-chips" id="qtSettingsExpensesList"></div>
                         <div class="qt-settings-add-row">
-                            <input type="text" id="qtNewExpenseInput" placeholder="নতুন খরচের খাত লিখুন (যেমন: বিদ্যুৎ বিল, নাস্তা)" onkeydown="if(event.key==='Enter'){event.preventDefault();window.addQtExpenseCat();}">
+                            <input type="text" id="qtNewExpenseInput" placeholder="Add new category (e.g. Utility Bill, Refreshment)" onkeydown="if(event.key==='Enter'){event.preventDefault();window.addQtExpenseCat();}">
                             <button type="button" onclick="window.addQtExpenseCat()">+ Add</button>
                         </div>
                     </div>
@@ -1610,7 +1633,9 @@
                         const d = snap.val();
                         if (d) {
                             if (Array.isArray(d.methods) && d.methods.length > 0) window.__qtSettings.methods = d.methods;
-                            if (Array.isArray(d.expenseCategories) && d.expenseCategories.length > 0) window.__qtSettings.expenseCategories = d.expenseCategories;
+                            if (Array.isArray(d.expenseCategories) && d.expenseCategories.length > 0) {
+                                window.__qtSettings.expenseCategories = d.expenseCategories.map(cleanEnglishCatLabel);
+                            }
                             applyDropdowns();
                             renderSettingsModalLists();
                         }
@@ -1620,7 +1645,6 @@
         } catch (e) {}
     }
 
-    // DOM প্রস্তুত হলে চালু করা
     const waitDom = setInterval(() => {
         if (document.getElementById('qtCleanPaymentMethod') && document.getElementById('qtExpenseCategory')) {
             clearInterval(waitDom);

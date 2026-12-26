@@ -1,6 +1,6 @@
 /**
- * Mousumi Computer ERP - Dedicated Expense Ledger (খরচের খাতা)
- * Central Core Module: modules/shop-erp/expense_ledger_module.js
+ * Mousumi Computer ERP - Expense Ledger Module
+ * Language: 100% English | Theme: Unified Emerald Green (#059669)
  */
 (function () {
     'use strict';
@@ -12,28 +12,28 @@
         .exp-title { font-size:1.2rem; font-weight:800; color:#0f172a; display:flex; align-items:center; gap:10px; margin:0; }
         .exp-actions { display:flex; gap:8px; flex-wrap:wrap; }
         .exp-btn { border:1px solid #cbd5e1; background:#fff; color:#334155; padding:8px 14px; border-radius:10px; font-size:0.88rem; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:6px; transition:0.15s; }
-        .exp-btn:hover { background:#f8fafc; border-color:#94a3b8; }
-        .exp-btn-primary { background:#f43f5e; color:#fff; border-color:#f43f5e; }
-        .exp-btn-primary:hover { background:#e11d48; border-color:#e11d48; }
+        .exp-btn:hover { background:#ecfdf5; border-color:#6ee7b7; color:#047857; }
+        .exp-btn-primary { background:#059669; color:#fff; border-color:#059669; }
+        .exp-btn-primary:hover { background:#047857; border-color:#047857; color:#fff; }
         .exp-summary-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:14px; margin-bottom:18px; }
-        .exp-stat-card { background:#fff1f2; border:1px solid #fecdd3; border-radius:14px; padding:14px 18px; }
+        .exp-stat-card { background:#ecfdf5; border:1px solid #a7f3d0; border-radius:14px; padding:14px 18px; }
         .exp-stat-card.neutral { background:#f8fafc; border-color:#e2e8f0; }
-        .exp-stat-label { font-size:0.82rem; font-weight:700; color:#64748b; margin-bottom:4px; }
-        .exp-stat-val { font-size:1.45rem; font-weight:800; color:#be123c; font-variant-numeric:tabular-nums; }
+        .exp-stat-label { font-size:0.82rem; font-weight:700; color:#475569; margin-bottom:4px; text-transform:uppercase; letter-spacing:0.02em; }
+        .exp-stat-val { font-size:1.45rem; font-weight:800; color:#047857; font-variant-numeric:tabular-nums; }
         .exp-stat-card.neutral .exp-stat-val { color:#0f172a; }
         .exp-filter-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:12px; align-items:end; }
-        .exp-field label { display:block; font-size:0.82rem; font-weight:700; color:#475569; margin-bottom:5px; }
-        .exp-input { width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:10px; font-size:0.95rem; outline:none; background:#fff; color:#0f172a; box-sizing:border-box; }
-        .exp-input:focus { border-color:#f43f5e; box-shadow:0 0 0 3px rgba(244,63,94,0.12); }
+        .exp-field label { display:block; font-size:0.82rem; font-weight:700; color:#475569; margin-bottom:5px; text-transform:uppercase; }
+        .exp-input { width:100%; height:42px; padding:8px 12px; border:1px solid #cbd5e1; border-radius:10px; font-size:0.95rem; outline:none; background:#fff; color:#0f172a; box-sizing:border-box; }
+        .exp-input:focus { border-color:#059669; box-shadow:0 0 0 3px rgba(5,150,105,0.14); }
         .exp-quick-dates { display:flex; gap:6px; flex-wrap:wrap; margin-top:12px; }
-        .exp-qdate-btn { padding:5px 12px; border-radius:999px; border:1px solid #cbd5e1; background:#f8fafc; color:#475569; font-size:0.82rem; font-weight:700; cursor:pointer; }
-        .exp-qdate-btn.active { background:#0f172a; color:#fff; border-color:#0f172a; }
+        .exp-qdate-btn { padding:6px 14px; border-radius:999px; border:1px solid #cbd5e1; background:#f8fafc; color:#475569; font-size:0.82rem; font-weight:700; cursor:pointer; transition:0.15s; }
+        .exp-qdate-btn.active { background:#059669; color:#fff; border-color:#059669; }
         .exp-table-card { background:#fff; border:1px solid #e2e8f0; border-radius:16px; overflow:hidden; box-shadow:0 2px 10px rgba(15,23,42,0.03); }
         .exp-table { width:100%; border-collapse:collapse; }
-        .exp-table th { background:#f8fafc; padding:12px 14px; font-size:0.84rem; font-weight:800; color:#475569; text-align:left; border-bottom:1px solid #e2e8f0; }
+        .exp-table th { background:#f8fafc; padding:12px 14px; font-size:0.82rem; font-weight:800; color:#475569; text-align:left; text-transform:uppercase; border-bottom:1px solid #e2e8f0; }
         .exp-table td { padding:12px 14px; font-size:0.94rem; color:#0f172a; border-bottom:1px solid #f1f5f9; }
-        .exp-table tr:hover td { background:#fff8f8; }
-        .exp-cat-badge { display:inline-block; padding:4px 10px; border-radius:999px; background:#ffe4e6; color:#9f1239; font-size:0.82rem; font-weight:700; }
+        .exp-table tr:hover td { background:#f0fdf4; }
+        .exp-cat-badge { display:inline-block; padding:4px 11px; border-radius:999px; background:#d1fae5; color:#065f46; font-size:0.82rem; font-weight:700; }
         @media print {
             .sidebar, .top-navbar, .exp-actions, .exp-filter-grid, .exp-quick-dates, .exp-del-col { display:none !important; }
             .exp-top-card, .exp-table-card { border:none !important; box-shadow:none !important; }
@@ -47,13 +47,36 @@
         document.head.appendChild(st);
     }
 
+    function normBn(str) {
+        return String(str || '').normalize('NFC').toLowerCase().trim();
+    }
+
+    function detectLegacyExpenseCategory(custName) {
+        const n = normBn(custName);
+        if (!n) return null;
+
+        // Home Expense (বাড়ি খরচ / বাড়ি খরচ / বাসা খরচ)
+        if (n.includes('বাড়ি') || n.includes('বাড়ি') || n.includes('বাসা') || n.includes('home expense') || n.includes('home cost')) {
+            return { key: 'HOME', label: 'Home Expense' };
+        }
+        // Personal Expense (নিজের খরচ / ব্যক্তিগত)
+        if (n.includes('নিজের') || n.includes('ব্যক্তিগত') || n.includes('personal expense')) {
+            return { key: 'PERSONAL', label: 'Personal Expense' };
+        }
+        // Shop Expense (দোকানের ব্যয় / দোকান খরচ / জেনারেল খরচ)
+        if (n.includes('দোকানের ব্য') || n.includes('দোকান ব্য') || n.includes('দোকান খরচ') || n.includes('দোকানের খরচ') || n.includes('shop expense') || n.includes('খরচ') || n.includes('ব্যয়') || n.includes('ব্যয়')) {
+            return { key: 'SHOP', label: 'Shop Expense' };
+        }
+        return null;
+    }
+
     function getExpenseRows() {
         const txs = window.customerTransactions || [];
         const custs = window.customers || [];
         const cats = (window.__qtSettings && window.__qtSettings.expenseCategories) || [
-            { key: 'SHOP', label: 'দোকানের ব্যয় (Shop Expense)' },
-            { key: 'HOME', label: 'বাড়ি খরচ (Home Expense)' },
-            { key: 'PERSONAL', label: 'নিজের খরচ (Personal Expense)' }
+            { key: 'SHOP', label: 'Shop Expense' },
+            { key: 'HOME', label: 'Home Expense' },
+            { key: 'PERSONAL', label: 'Personal Expense' }
         ];
 
         const rows = [];
@@ -62,20 +85,24 @@
             const cust = custs.find(c => c.id === t.customerId);
             const cName = cust ? String(cust.name || '') : '';
             const isNewExp = t.type === 'Expense' || (t.customerId && String(t.customerId).startsWith('EXPENSE_'));
-            const isLegacyShopExp = cName.includes('দোকানের ব্যয়') && Number(t.debit || 0) > 0;
+            const legacyCat = !isNewExp ? detectLegacyExpenseCategory(cName) : null;
+            const amt = Number(t.debit || t.amount || 0);
 
-            if (!isNewExp && !isLegacyShopExp) return;
+            if (!isNewExp && (!legacyCat || amt <= 0)) return;
 
             let catKey = 'SHOP';
-            let catLabel = 'দোকানের ব্যয় (Shop Expense)';
+            let catLabel = 'Shop Expense';
             if (isNewExp) {
                 catKey = String(t.customerId || 'SHOP').replace(/^EXPENSE_/, '');
                 const found = cats.find(c => c.key === catKey);
                 if (found) catLabel = found.label;
-                else if (catKey === 'HOME') catLabel = 'বাড়ি খরচ (Home Expense)';
-                else if (catKey === 'PERSONAL') catLabel = 'নিজের খরচ (Personal Expense)';
-                else if (catKey === 'SHOP') catLabel = 'দোকানের ব্যয় (Shop Expense)';
+                else if (catKey === 'HOME') catLabel = 'Home Expense';
+                else if (catKey === 'PERSONAL') catLabel = 'Personal Expense';
+                else if (catKey === 'SHOP') catLabel = 'Shop Expense';
                 else catLabel = catKey;
+            } else if (legacyCat) {
+                catKey = legacyCat.key;
+                catLabel = legacyCat.label;
             }
 
             rows.push({
@@ -85,9 +112,10 @@
                 timestamp: t.timestamp || 0,
                 catKey,
                 catLabel,
+                sourceName: cName,
                 description: t.description || t.method || '-',
                 method: t.method || '-',
-                amount: Number(t.debit || t.amount || 0)
+                amount: amt
             });
         });
 
@@ -96,19 +124,19 @@
     }
 
     function ensureExpenseUI() {
-        // ১. সাইডবারে সাবমেনু যোগ
+        // 1. Add Sidebar Submenu under Customer Management
         if (!document.getElementById('sub-expense-ledger')) {
             const custSub = document.querySelector('#menu-cust-parent .submenu-list');
             if (custSub) {
                 const li = document.createElement('li');
                 li.className = 'submenu-item';
                 li.id = 'sub-expense-ledger';
-                li.innerHTML = `<a onclick="window.openExpenseLedger()"><i class="fa-solid fa-angle-right"></i> <span>খরচের খাতা (Expenses)</span></a>`;
+                li.innerHTML = `<a onclick="window.openExpenseLedger()"><i class="fa-solid fa-angle-right"></i> <span>Expense Ledger</span></a>`;
                 custSub.appendChild(li);
             }
         }
 
-        // ২. customer-ledger-view এর ভেতর সেকশন যোগ
+        // 2. Add View Panel inside #customer-ledger-view
         const parentView = document.getElementById('customer-ledger-view');
         if (parentView && !document.getElementById('cust-expense-ledger-section')) {
             const sec = document.createElement('div');
@@ -118,56 +146,56 @@
             sec.innerHTML = `
                 <div class="exp-top-card">
                     <div class="exp-head-row">
-                        <h3 class="exp-title"><i class="fa-solid fa-book-open" style="color:#f43f5e;"></i> খরচের খাতা (Expense Ledger)</h3>
+                        <h3 class="exp-title"><i class="fa-solid fa-book-open" style="color:#059669;"></i> Expense Ledger</h3>
                         <div class="exp-actions">
                             <button type="button" class="exp-btn exp-btn-primary" onclick="if(window.switchCustomerSubSection){window.switchCustomerSubSection('cust-quick-tx-section');if(window.setQuickTxType)window.setQuickTxType('Expense');}">
-                                <i class="fa-solid fa-plus"></i> নতুন খরচ লিখুন
+                                <i class="fa-solid fa-plus"></i> Add New Expense
                             </button>
                             <button type="button" class="exp-btn" onclick="window.exportExpenseExcel()">
-                                <i class="fa-solid fa-file-excel" style="color:#16a34a;"></i> Excel
+                                <i class="fa-solid fa-file-excel" style="color:#059669;"></i> Export Excel
                             </button>
                             <button type="button" class="exp-btn" onclick="window.print()">
-                                <i class="fa-solid fa-print" style="color:#0284c7;"></i> Print / PDF
+                                <i class="fa-solid fa-print" style="color:#047857;"></i> Print / PDF
                             </button>
                         </div>
                     </div>
 
                     <div class="exp-summary-grid">
                         <div class="exp-stat-card">
-                            <div class="exp-stat-label">নির্বাচিত মোট খরচ (Total Expense)</div>
+                            <div class="exp-stat-label">Total Filtered Expenses</div>
                             <div class="exp-stat-val" id="expTotalSum">৳ 0.00</div>
                         </div>
                         <div class="exp-stat-card neutral">
-                            <div class="exp-stat-label">মোট এন্ট্রি সংখ্যা</div>
-                            <div class="exp-stat-val" id="expTotalCount">0 টি</div>
+                            <div class="exp-stat-label">Total Entries</div>
+                            <div class="exp-stat-val" id="expTotalCount">0</div>
                         </div>
                     </div>
 
                     <div class="exp-filter-grid">
                         <div class="exp-field">
-                            <label>খরচের খাত (Category)</label>
+                            <label>Expense Category</label>
                             <select id="expFilterCat" class="exp-input" onchange="window.renderExpenseLedger()">
-                                <option value="ALL">সব খরচ (All Expenses)</option>
+                                <option value="ALL">All Expenses</option>
                             </select>
                         </div>
                         <div class="exp-field">
-                            <label>শুরুর তারিখ (From)</label>
+                            <label>From Date</label>
                             <input type="date" id="expFilterFrom" class="exp-input" onchange="window.renderExpenseLedger()">
                         </div>
                         <div class="exp-field">
-                            <label>শেষ তারিখ (To)</label>
+                            <label>To Date</label>
                             <input type="date" id="expFilterTo" class="exp-input" onchange="window.renderExpenseLedger()">
                         </div>
                         <div class="exp-field">
-                            <label>খুঁজুন (বিবরণ / মাধ্যম)</label>
-                            <input type="text" id="expFilterSearch" class="exp-input" placeholder="যেমন: গাড়িভাড়া, Cash..." oninput="window.renderExpenseLedger()">
+                            <label>Search</label>
+                            <input type="text" id="expFilterSearch" class="exp-input" placeholder="Search particulars or method..." oninput="window.renderExpenseLedger()">
                         </div>
                     </div>
 
                     <div class="exp-quick-dates">
-                        <button type="button" class="exp-qdate-btn" onclick="window.setExpDatePreset('today', this)">আজ (Today)</button>
-                        <button type="button" class="exp-qdate-btn" onclick="window.setExpDatePreset('month', this)">এই মাস (This Month)</button>
-                        <button type="button" class="exp-qdate-btn active" onclick="window.setExpDatePreset('all', this)">সবসময় (All Time)</button>
+                        <button type="button" class="exp-qdate-btn" onclick="window.setExpDatePreset('today', this)">Today</button>
+                        <button type="button" class="exp-qdate-btn" onclick="window.setExpDatePreset('month', this)">This Month</button>
+                        <button type="button" class="exp-qdate-btn active" onclick="window.setExpDatePreset('all', this)">All Time</button>
                     </div>
                 </div>
 
@@ -176,12 +204,12 @@
                         <table class="exp-table">
                             <thead>
                                 <tr>
-                                    <th style="width:55px;">ক্রম</th>
-                                    <th style="width:130px;">তারিখ ও সময়</th>
-                                    <th>খরচের খাত</th>
-                                    <th>বিবরণ ও মাধ্যম</th>
-                                    <th style="text-align:right; width:140px;">পরিমাণ (৳)</th>
-                                    <th class="exp-del-col" style="text-align:center; width:75px;">অ্যাকশন</th>
+                                    <th style="width:55px;">SL</th>
+                                    <th style="width:130px;">Date &amp; Time</th>
+                                    <th>Category</th>
+                                    <th>Particulars / Method</th>
+                                    <th style="text-align:right; width:140px;">Amount (৳)</th>
+                                    <th class="exp-del-col" style="text-align:center; width:75px;">Action</th>
                                 </tr>
                             </thead>
                             <tbody id="expLedgerTbody"></tbody>
@@ -198,11 +226,11 @@
         if (!sel) return;
         const prev = sel.value || 'ALL';
         const cats = (window.__qtSettings && window.__qtSettings.expenseCategories) || [
-            { key: 'SHOP', label: 'দোকানের ব্যয় (Shop Expense)' },
-            { key: 'HOME', label: 'বাড়ি খরচ (Home Expense)' },
-            { key: 'PERSONAL', label: 'নিজের খরচ (Personal Expense)' }
+            { key: 'SHOP', label: 'Shop Expense' },
+            { key: 'HOME', label: 'Home Expense' },
+            { key: 'PERSONAL', label: 'Personal Expense' }
         ];
-        sel.innerHTML = '<option value="ALL">সব খরচ (All Expenses)</option>';
+        sel.innerHTML = '<option value="ALL">All Expenses</option>';
         cats.forEach(c => {
             const opt = document.createElement('option');
             opt.value = c.key;
@@ -223,7 +251,7 @@
             if (cat !== 'ALL' && r.catKey !== cat) return false;
             if (from && r.date < from) return false;
             if (to && r.date > to) return false;
-            if (q && !(r.catLabel.toLowerCase().includes(q) || r.description.toLowerCase().includes(q) || r.method.toLowerCase().includes(q))) return false;
+            if (q && !(r.catLabel.toLowerCase().includes(q) || r.description.toLowerCase().includes(q) || r.method.toLowerCase().includes(q) || r.sourceName.toLowerCase().includes(q))) return false;
             return true;
         });
     }
@@ -240,10 +268,10 @@
         const sumEl = document.getElementById('expTotalSum');
         const cntEl = document.getElementById('expTotalCount');
         if (sumEl) sumEl.textContent = '৳ ' + total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        if (cntEl) cntEl.textContent = rows.length + ' টি';
+        if (cntEl) cntEl.textContent = String(rows.length);
 
         if (rows.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:32px; color:#94a3b8; font-size:0.95rem;">এই ফিল্টারে কোনো খরচ পাওয়া যায়নি।</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:32px; color:#94a3b8; font-size:0.95rem;">No expense records found for the selected filters.</td></tr>';
             return;
         }
 
@@ -294,7 +322,7 @@
         const subLi = document.getElementById('sub-expense-ledger');
         if (subLi) subLi.classList.add('active');
         const top = document.getElementById('top-title');
-        if (top) top.innerText = 'খরচের খাতা (EXPENSE LEDGER)';
+        if (top) top.innerText = 'EXPENSE LEDGER';
         window.renderExpenseLedger();
     };
 
@@ -304,7 +332,7 @@
             return;
         }
         const rows = getFilteredRows();
-        const data = [['ক্রম', 'তারিখ', 'সময়', 'খরচের খাত', 'বিবরণ ও মাধ্যম', 'পরিমাণ (টাকা)']];
+        const data = [['SL', 'Date', 'Time', 'Category', 'Particulars / Method', 'Amount (BDT)']];
         rows.forEach((r, idx) => {
             data.push([idx + 1, r.date, r.time, r.catLabel, r.description, r.amount]);
         });
@@ -314,11 +342,12 @@
         XLSX.writeFile(wb, 'Expense_Ledger_' + new Date().toISOString().split('T')[0] + '.xlsx');
     };
 
-    // DOM প্রস্তুত হলে সাইডবার ও প্যানেল বসিয়ে দেওয়া
     const waitEl = setInterval(() => {
         if (document.getElementById('customer-ledger-view') && document.querySelector('#menu-cust-parent .submenu-list')) {
             clearInterval(waitEl);
             ensureExpenseUI();
+            setTimeout(ensureExpenseUI, 1200);
+            setTimeout(ensureExpenseUI, 2500);
         }
     }, 300);
 })();
