@@ -508,16 +508,27 @@
 
         return rangeTxs.map(t => {
             const cust = custs.find(c => String(c.id) === String(t.customerId));
-            const custName = String(cust ? cust.name : (t.customerName || "সাধারণ কাস্টমার"));
-            const desc = String(t.description || "লেনদেন");
+            const isExpType = t.type === 'Expense' || String(t.customerId || '').startsWith('EXPENSE_');
+            let custName = '';
+            if (isExpType) {
+                const expKey = String(t.customerId || 'SHOP').replace(/^EXPENSE_/, '');
+                const foundCat = (window.__qtSettings && window.__qtSettings.expenseCategories || []).find(c => c.key === expKey);
+                if (foundCat) custName = foundCat.label;
+                else if (expKey === 'HOME') custName = 'Home Expense';
+                else if (expKey === 'PERSONAL') custName = 'Personal Expense';
+                else if (expKey === 'SHOP') custName = 'Shop Expense';
+                else custName = expKey || 'Expense';
+            } else {
+                custName = String(cust ? cust.name : (t.customerName || "General Customer"));
+            }
+            const desc = String(t.description || t.method || "-");
+            const normCust = custName.normalize('NFC').toLowerCase();
+            const normDesc = desc.normalize('NFC').toLowerCase();
 
-            const debit = Number(t.debit) || 0;
-            const credit = Number(t.credit) || 0;
-
-            const isExpense = custName.includes('দোকানের ব্যয়') || 
-                              custName.includes('খরচ') || 
-                              desc.includes('দোকানের ব্যয়') || 
-                              desc.includes('খরচ');
+            const isExpense = isExpType ||
+                              normCust.includes('দোকানের ব্য') || normCust.includes('বাড়ি') || normCust.includes('বাড়ি') || normCust.includes('নিজের') ||
+                              normCust.includes('খরচ') || normCust.includes('ব্যয়') || normCust.includes('ব্যয়') ||
+                              normDesc.includes('দোকানের ব্য') || normDesc.includes('খরচ');
 
             let pelam = 0, dilam = 0, khoroch = 0;
 

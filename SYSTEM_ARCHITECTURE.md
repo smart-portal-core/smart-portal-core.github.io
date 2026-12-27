@@ -10,6 +10,7 @@ Owner: Mousumi Computer & Photocopy
 ২. অনুমতি ছাড়া কোনো ফাইলে হাত দেওয়া সম্পূর্ণ নিষিদ্ধ। আগে রিড-অনলি চেক ও সহজ পরিকল্পনা দিতে হবে, ব্যবহারকারী অনুমতি দিলে তবেই পরিবর্তনের কোড দিতে হবে।
 ৩. অফলাইন-ফার্স্ট ডেভেলপমেন্ট: কাজ করার আগে কম্পিউটারের অফলাইন সার্ভারে (Run_Local_Server.ps1 এবং localhost:8080) পরীক্ষা করতে হবে। বারবার অনলাইনে পুশ করা যাবে না।
 ৫. সফটওয়্যার UI ভাষা ও থিম (অলঙ্ঘনীয়): সফটওয়্যারের সমস্ত ইন্টারফেস, মেনু, বাটন, লেবেল, টেবিল ও মেসেজ অবশ্যই ১০০% ইংরেজিতে (Corporate English - Zero Bengali in UI) হতে হবে। এবং থিমের মূল রঙ হবে Emerald Green (#059669 / #047857 / #ecfdf5)। (শুধু চ্যাটে কথা হবে বাংলায়)।
+৬. PDF প্রিভিউ স্ট্যান্ডার্ড (অলঙ্ঘনীয়): কখনোই ছবি (html2canvas / Image-to-PDF) দিয়ে PDF বানানো যাবে না! প্রতিটি রিপোর্টে অবশ্যই কেন্দ্রীয় modules/core/vector_pdf_engine.js (window.ERP_PDF — Typst.ts WASM + Tiro Bangla) ব্যবহার করে ১০০% আসল ভেক্টর টেক্সট PDF নতুন ব্রাউজার ট্যাবে Native PDF Viewer-এ ওপেন করতে হবে।
 ৪. বাধ্যতামূলক আপডেট লগ: ভবিষ্যতে যে ডেভেলপার বা এআই সিস্টেমে যেকোনো পরিবর্তন আনবেন, তাকে অবশ্যই কাজ শেষে এই ফাইলের শেষের চেঞ্জলগে তারিখ, ফাইলের নাম ও কাজের বিবরণ লিখে তবেই কাজ শেষ করতে হবে।
 
 ================================================================================
@@ -74,3 +75,6 @@ Owner: Mousumi Computer & Photocopy
 - তারিখ: 2026-12-26 | সংস্করণ: v1.0.7
   ফাইলসমূহ: quick_transaction_module.js, modules/shop-erp/expense_ledger_module.js, admin.html, SYSTEM_ARCHITECTURE.md
   বিবরণ: Quick Transaction ও Expense Ledger সম্পূর্ণ ১০০% English UI ও Emerald Green (#059669) থিমে রূপান্তর, ইনপুট ঘরের পিক্সেল-নিখুঁত অ্যালাইনমেন্ট ফিক্স, এবং বাংলা বানান (বাড়ি/বাড়ি, ব্যয়/ব্যয়) নরমালাইজ করে সব পুরনো Home/Shop Expense অটো-ডিটেকশন কার্যকর করা হয়েছে।
+- তারিখ: 2026-12-27 | সংস্করণ: v1.0.8
+  ফাইলসমূহ: modules/core/vector_pdf_engine.js, modules/shop-erp/customer_tx_report_module.js, modules/shop-erp/expense_ledger_module.js, report_download_module.js, daily_capital_growth_ledger_module.js, daily_income_expense_ledger_module.js, reports_module.js, admin.html, SYSTEM_ARCHITECTURE.md
+  বিবরণ: কেন্দ্রীয় ভেক্টর PDF প্রিভিউ ইঞ্জিন (Typst.ts + Tiro Bangla, কালো বর্ডার, সেন্টার হেডার, ব্যালেন্সড অফিশিয়াল ফরম্যাট, শূন্য ইমেজ) তৈরি ও Transaction Report + Expense Ledger এ সংযুক্ত। Customer Management এর ভেতর স্বাধীন Transaction Report তৈরি এবং পুরনো ৪টি রিপোর্ট ফাইলে এক-নিয়মের Expense/Received/Given লজিক কার্যকর।

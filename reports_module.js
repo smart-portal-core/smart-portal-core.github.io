@@ -338,10 +338,10 @@
                 // Transaction Type
                 // ------------------------------------------------
 
-                const transactionType =
-                    debit > 0
-                        ? "বাকী দিলাম"
-                        : "বাকী পেলাম";
+                const _isExpTx = transaction.type === 'Expense' || String(transaction.customerId || '').startsWith('EXPENSE_');
+                const transactionType = _isExpTx
+                    ? "খরচ (Expense)"
+                    : (debit > 0 ? "বাকী দিলাম" : "বাকী পেলাম");
 
 
                 // ------------------------------------------------

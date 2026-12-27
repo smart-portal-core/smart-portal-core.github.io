@@ -41,14 +41,14 @@
     // খরচের নির্ধারিত খাতসমূহের তালিকা (কী-ওয়ার্ড ভিত্তিক ফিল্টারিং)
     const EXPENSE_HEAD_KEYWORDS = [
         'দোকানের ব্যয়', 'দোকানের ব্যয়', 'দোকান ব্যয়', 'দোকান ব্যয়',
-        'বাড়ি খরচ', 'বাড়ি খরচ', 'বাড়ি ব্যয়', 'বাড়ি ব্যয়',
+        'বাড়ি খরচ', 'বাড়ি খরচ', 'বাড়ি ব্যয়', 'বাড়ি ব্যয়', 'নিজের খরচ', 'নিজের ব্যয়', 'নিজের ব্যয়', 'ব্যক্তিগত',
         'ইএসডিও', 'esdo', 'esdo loan',
         'টিএমএসএস', 'tmss', 'tmss loan'
     ];
 
     function isExpenseCustomer(custName) {
         if (!custName) return false;
-        const name = custName.trim().toLowerCase();
+        const name = custName.normalize('NFC').trim().toLowerCase();
         return EXPENSE_HEAD_KEYWORDS.some(keyword => name.includes(keyword.toLowerCase()));
     }
 
@@ -112,7 +112,7 @@
             let dailyExpense = 0;
             const dayTxs = transactions.filter(t => String(t.date) === String(dateStr));
             dayTxs.forEach(t => {
-                const isExp = expenseCustomerIds.has(String(t.customerId)) || isExpenseCustomer(t.customerName);
+                const isExp = t.type === 'Expense' || String(t.customerId || '').startsWith('EXPENSE_') || expenseCustomerIds.has(String(t.customerId)) || isExpenseCustomer(t.customerName);
                 if (isExp) {
                     dailyExpense += (parseFloat(t.debit) || 0);
                 }
