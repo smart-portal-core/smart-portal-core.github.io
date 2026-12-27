@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Mousumi Computer ERP - Fee Receipt Number Dynamic Sync Addon
  * File: fee_receipt_fix_addon.js
  * 
@@ -166,6 +166,11 @@
 
                // ৪. ডাটাবেজে রেকর্ড সেভ করা
                 await fb.set(fb.ref(fb.db, 'erp/feeTransactions/' + newTransaction.id), newTransaction);
+
+                // Transaction Report / Quick Transaction sync before opening receipt or resetting form
+                if (typeof window.postTuitionQuickTx === 'function') {
+                    await window.postTuitionQuickTx(fb, 'collect', newTransaction);
+                }
 
                 if (typeof showToast === 'function') {
                     showToast(`Fee recorded successfully! (Receipt #${verifiedReceiptNo})`, "success");

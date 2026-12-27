@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Mousumi Computer ERP - Education & Digital Services Module (Enterprise Edition)
  * Clean Focused Terminal Edition:
  * - Text Selection & Copy Friendly (No more accidental row selection)
@@ -939,15 +939,180 @@
     }
 
     // ৮. বাল্ক Tap Pay
+    function findTuitionCustomer() {
+        let list = [];
+        if (Array.isArray(window.customers)) {
+            list = window.customers;
+        } else if (window.customers && typeof window.customers === 'object') {
+            list = Object.values(window.customers);
+        }
+
+        const found = list.find(c => {
+            if (!c) return false;
+            const n = String(c.name || c.customerName || c.title || '').normalize('NFC').toLowerCase().trim();
+            return n.includes('টিউশন') || n.includes('tuition') || n.includes('ফি');
+        });
+        if (found) {
+            const id = found.id || found.customerId || found.key || 'cust_tuition_fee';
+            const name = found.name || found.customerName || 'টিউশন ফি';
+            return { id: String(id), name: String(name) };
+        }
+
+        // Fallback: previous transactions
+        let txList = [];
+        if (Array.isArray(window.customerTransactions)) {
+            txList = window.customerTransactions;
+        } else if (window.customerTransactions && typeof window.customerTransactions === 'object') {
+            txList = Object.values(window.customerTransactions);
+        }
+        const prevTx = txList.find(t => {
+            if (!t) return false;
+            const d = String(t.description || '').toLowerCase();
+            const n = String(t.customerName || '').toLowerCase();
+            return d.includes('fee') || d.includes('টিউশন') || n.includes('টিউশন');
+        });
+        if (prevTx && prevTx.customerId) {
+            return { id: String(prevTx.customerId), name: String(prevTx.customerName || 'টিউশন ফি') };
+        }
+        return { id: 'cust_tuition_fee', name: 'টিউশন ফি' };
+    }
+
+    async function postTuitionQuickTx(fb, action, feeTx, extraNote) {
+        if (!fb || !feeTx) return;
+        try {
+            const tuitionCust = findTuitionCustomer();
+            const custId      = tuitionCust.id;
+            const custName    = tuitionCust.name;
+            const cleanKey    = String(feeTx.id || ('rec_' + (feeTx.receiptNo || ''))).replace(/[^a-zA-Z0-9_-]/g, '_');
+            const now         = new Date();
+            const todayIso    = now.toISOString().split('T')[0];
+            const nowTime     = now.toTimeString().split(' ')[0].substring(0, 5);
+            const netRec      = parseFloat(feeTx.netReceived) || 0;
+            const netDue      = parseFloat(feeTx.netDue) || 0;
+            const grossPay    = parseFloat(feeTx.grossPayment) || (netDue > 0 ? (netDue + Math.min(netDue * 0.01, 60)) : netRec);
+            const recNo       = feeTx.receiptNo ? ('#' + feeTx.receiptNo) : '';
+            const stdInfo     = `${feeTx.customerId || ''} - ${feeTx.studentName || ''}`.replace(/^\s*-\s*|\s*-\s*$/g, '').trim();
+
+            // ১. রিস্টোর (Restore) হলে ভুলের Void Refund রেকর্ডটি মুছে ফেলা (স্টেটমেন্ট ফ্রেশ থাকবে!)
+            if (action === 'restore') {
+                const voidTxId = 'tx_edu_void_' + cleanKey;
+                await fb.set(fb.ref(fb.db, 'transactions/' + voidTxId), null);
+                if (Array.isArray(window.customerTransactions)) {
+                    window.customerTransactions = window.customerTransactions.filter(t => t && t.id !== voidTxId);
+                } else if (window.customerTransactions && typeof window.customerTransactions === 'object') {
+                    delete window.customerTransactions[voidTxId];
+                }
+                if (typeof window.renderQuickHistory === 'function') window.renderQuickHistory();
+                if (typeof window.renderCustomerTxReport === 'function') window.renderCustomerTxReport();
+                if (typeof window.renderCustomerListTable === 'function') window.renderCustomerListTable();
+                if (typeof window.updateDashboardCards === 'function') window.updateDashboardCards();
+                return;
+            }
+
+            let txType = 'Credit';
+            let amount = netRec;
+            let txDate = todayIso;
+            const rawD = String(feeTx.date || '').trim();
+            if (/^\d{4}-\d{2}-\d{2}$/.test(rawD)) {
+                txDate = rawD;
+            } else if (/^\d{2}[-/]\d{2}[-/]\d{4}$/.test(rawD)) {
+                const p = rawD.split(/[-/]/);
+                txDate = `${p[2]}-${p[1]}-${p[0]}`;
+            }
+            let method = 'Cash';
+            let desc   = '';
+            let txId   = '';
+
+            if (action === 'collect') {
+                txId   = 'tx_edu_collect_' + cleanKey;
+                txType = 'Credit';
+                amount = netRec;
+                method = 'Cash';
+                desc   = `Cash / Fee ${recNo} | ${stdInfo}`.replace(/\s+/g, ' ').trim();
+            } else if (action === 'paid') {
+                txId   = 'tx_edu_paid_' + cleanKey;
+                txType = 'Debit';
+                amount = grossPay;
+                txDate = todayIso;
+                method = 'Tap';
+                desc   = `Tap / Paid ${recNo} | ${stdInfo}`.replace(/\s+/g, ' ').trim();
+            } else if (action === 'revert_paid') {
+                // ২. রিভার্স (Revert) হলে Tap Revert শিরোনামে Received (+) এন্ট্রি তৈরি!
+                txId   = 'tx_edu_revert_' + cleanKey;
+                txType = 'Credit';
+                amount = grossPay;
+                txDate = todayIso;
+                method = 'Tap';
+                desc   = `Tap / Revert ${recNo} | ${stdInfo}`.replace(/\s+/g, ' ').trim();
+            } else if (action === 'void') {
+                txId   = 'tx_edu_void_' + cleanKey;
+                txType = 'Debit';
+                amount = netRec;
+                txDate = todayIso;
+                method = 'Cash';
+                const reasonPart = extraNote ? ` (${extraNote})` : '';
+                desc   = `Cash / Void Refund ${recNo} | ${feeTx.customerId || ''}${reasonPart}`.replace(/\s+/g, ' ').trim();
+            }
+
+            if (amount <= 0 || !txId) return;
+
+            const qtObj = {
+                id: txId,
+                customerId: custId,
+                customerName: custName,
+                type: txType,
+                debit: txType === 'Debit' ? Number(amount.toFixed(2)) : 0,
+                credit: txType === 'Credit' ? Number(amount.toFixed(2)) : 0,
+                date: txDate,
+                time: nowTime,
+                method: method,
+                description: desc,
+                source: 'fee_collection',
+                feeTxId: feeTx.id || '',
+                feeAction: action,
+                timestamp: Date.now()
+            };
+
+            await fb.set(fb.ref(fb.db, 'transactions/' + txId), qtObj);
+
+            if (!Array.isArray(window.customerTransactions)) {
+                if (window.customerTransactions && typeof window.customerTransactions === 'object') {
+                    window.customerTransactions[txId] = qtObj;
+                } else {
+                    window.customerTransactions = [];
+                }
+            }
+            if (Array.isArray(window.customerTransactions)) {
+                const existingIdx = window.customerTransactions.findIndex(t => t && t.id === txId);
+                if (existingIdx !== -1) {
+                    window.customerTransactions[existingIdx] = qtObj;
+                } else {
+                    window.customerTransactions.unshift(qtObj);
+                }
+            }
+
+            if (typeof window.renderQuickHistory === 'function') window.renderQuickHistory();
+            if (typeof window.renderCustomerTxReport === 'function') window.renderCustomerTxReport();
+            if (typeof window.renderCustomerListTable === 'function') window.renderCustomerListTable();
+            if (typeof window.updateDashboardCards === 'function') window.updateDashboardCards();
+        } catch (syncErr) {
+            console.error('Tuition->QuickTx Sync Error:', syncErr);
+        }
+    }
+
+    window.postTuitionQuickTx = postTuitionQuickTx;
+
     async function markBulkAsTapPaid(txIds) {
         if (!txIds || txIds.length === 0) return;
         const nowFormatted = new Date().toLocaleDateString('en-GB').replace(/\//g, '-') + ' ' + new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
         
         let count = 0;
+        const newlyPaidIds = [];
         feeTransactionsList.forEach(t => {
             if (txIds.includes(t.id) && t.status !== 'Paid') {
                 t.status = 'Paid';
                 t.paidTimestamp = nowFormatted;
+                newlyPaidIds.push(t.id);
                 count++;
             }
         });
@@ -957,7 +1122,12 @@
             if (fb) {
                 for (const id of txIds) {
                     const item = feeTransactionsList.find(t => t.id === id);
-                    if (item) await fb.set(fb.ref(fb.db, 'erp/feeTransactions/' + item.id), item);
+                    if (item) {
+                        await fb.set(fb.ref(fb.db, 'erp/feeTransactions/' + item.id), item);
+                        if (newlyPaidIds.includes(item.id)) {
+                            await postTuitionQuickTx(fb, 'paid', item);
+                        }
+                    }
                 }
             }
             selectedPendingTxIds.clear();
@@ -970,12 +1140,16 @@
         const tx = feeTransactionsList.find(t => t.id === txId);
         if (!tx) return;
 
+        const wasPaid = tx.status === 'Paid';
         tx.status = 'Pending';
         delete tx.paidTimestamp;
 
         try {
             const fb = await getFirebase();
-            if (fb) await fb.set(fb.ref(fb.db, 'erp/feeTransactions/' + tx.id), tx);
+            if (fb) {
+                await fb.set(fb.ref(fb.db, 'erp/feeTransactions/' + tx.id), tx);
+                if (wasPaid) await postTuitionQuickTx(fb, 'revert_paid', tx);
+            }
             if (typeof showToast === 'function') showToast("Restored to Pending", "info");
         } catch(e) { console.error(e); }
     };
@@ -1009,6 +1183,7 @@
                         // নির্দিষ্ট রেকর্ডটি ডিলিট এবং লগ ফাইলে সেভ
                         await fb.set(fb.ref(fb.db, 'erp/feeTransactions/' + removedTx.id), null);
                         await fb.set(fb.ref(fb.db, 'erp/feeVoidLogs/' + removedTx.id), removedTx);
+                        await postTuitionQuickTx(fb, 'void', removedTx, reason);
                     }
                 }
             }
@@ -1037,6 +1212,7 @@
                 // নির্দিষ্ট রেকর্ডটি লগ থেকে ডিলিট এবং আবার লাইভ ফি লিস্টে রিস্টোর
                 await fb.set(fb.ref(fb.db, 'erp/feeVoidLogs/' + restored.id), null);
                 await fb.set(fb.ref(fb.db, 'erp/feeTransactions/' + restored.id), restored);
+                await postTuitionQuickTx(fb, 'restore', restored);
             }
             if (typeof showToast === 'function') showToast("Record restored", "success");
         } catch(e) { console.error(e); }
@@ -1730,6 +1906,7 @@ try {
     if (fb) {
         feeTransactionsList.unshift(txData);
         await fb.set(fb.ref(fb.db, 'erp/feeTransactions/' + txData.id), txData);
+        await postTuitionQuickTx(fb, 'collect', txData);
     }
 
                     if (typeof showToast === 'function') showToast("Fee collected successfully!", "success");

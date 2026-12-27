@@ -241,7 +241,11 @@
         const rows = [];
         txs.forEach(t => {
             if (!t) return;
-            const d = String(t.date || '');
+            let d = String(t.date || '').trim();
+            if (/^\d{2}[-/]\d{2}[-/]\d{4}$/.test(d)) {
+                const p = d.split(/[-/]/);
+                d = `${p[2]}-${p[1]}-${p[0]}`;
+            }
             if (from && d < from) return;
             if (to && d > to) return;
 

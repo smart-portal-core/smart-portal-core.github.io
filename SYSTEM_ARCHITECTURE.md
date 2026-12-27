@@ -78,3 +78,6 @@ Owner: Mousumi Computer & Photocopy
 - তারিখ: 2026-12-27 | সংস্করণ: v1.0.8
   ফাইলসমূহ: modules/core/vector_pdf_engine.js, modules/shop-erp/customer_tx_report_module.js, modules/shop-erp/expense_ledger_module.js, report_download_module.js, daily_capital_growth_ledger_module.js, daily_income_expense_ledger_module.js, reports_module.js, admin.html, SYSTEM_ARCHITECTURE.md
   বিবরণ: কেন্দ্রীয় ভেক্টর PDF প্রিভিউ ইঞ্জিন (Typst.ts + Tiro Bangla, কালো বর্ডার, সেন্টার হেডার, ব্যালেন্সড অফিশিয়াল ফরম্যাট, শূন্য ইমেজ) তৈরি ও Transaction Report + Expense Ledger এ সংযুক্ত। Customer Management এর ভেতর স্বাধীন Transaction Report তৈরি এবং পুরনো ৪টি রিপোর্ট ফাইলে এক-নিয়মের Expense/Received/Given লজিক কার্যকর।
+- তারিখ: 2026-12-28 | সংস্করণ: v1.0.9
+  ফাইলসমূহ: fee_collection_module.js, fee_receipt_fix_addon.js, modules/shop-erp/customer_tx_report_module.js, admin.html, SYSTEM_ARCHITECTURE.md
+  বিবরণ: Fee Collection থেকে Quick Transaction ও Transaction Report-এ তাৎক্ষণিক রিয়েল-টাইম সংযোগ (Collect -> Received, Paid -> Given, Revert -> Received Reversal, Void -> Refund Reversal, Restore -> ভুলের Void অটো-ক্লিনআপ), ডুপ্লিকেট-প্রুফ একক রসিদ আইডি, fee_receipt_fix_addon.js সাবমিট হ্যান্ডলারে রসিদ/রিসেট পূর্ব সিঙ্ক হুক এবং admin.html-এ লাইভ রিপোর্ট রিফ্রেশ কার্যকর।
