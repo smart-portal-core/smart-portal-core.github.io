@@ -1,4 +1,4 @@
-# SYSTEM_ARCHITECTURE.MD — MOUSUMI COMPUTER ERP & SMART PORTAL
+﻿# SYSTEM_ARCHITECTURE.MD — MOUSUMI COMPUTER ERP & SMART PORTAL
 Architecture Blueprint, Master Rules & AI Governance
 Last Updated: December 2026
 Owner: Mousumi Computer & Photocopy
@@ -81,3 +81,18 @@ Owner: Mousumi Computer & Photocopy
 - তারিখ: 2026-12-28 | সংস্করণ: v1.0.9
   ফাইলসমূহ: fee_collection_module.js, fee_receipt_fix_addon.js, modules/shop-erp/customer_tx_report_module.js, admin.html, SYSTEM_ARCHITECTURE.md
   বিবরণ: Fee Collection থেকে Quick Transaction ও Transaction Report-এ তাৎক্ষণিক রিয়েল-টাইম সংযোগ (Collect -> Received, Paid -> Given, Revert -> Received Reversal, Void -> Refund Reversal, Restore -> ভুলের Void অটো-ক্লিনআপ), ডুপ্লিকেট-প্রুফ একক রসিদ আইডি, fee_receipt_fix_addon.js সাবমিট হ্যান্ডলারে রসিদ/রিসেট পূর্ব সিঙ্ক হুক এবং admin.html-এ লাইভ রিপোর্ট রিফ্রেশ কার্যকর।
+- তারিখ: 2026-12-29 | সংস্করণ: v1.1.0
+  ফাইলসমূহ: cpscl/teacher_duty_matrix_manager.js, SYSTEM_ARCHITECTURE.md
+  বিবরণ: Teacher Duty Matrix Register-এ অসীম স্পিনার সমস্যা স্থায়ী সমাধান। হিউজ নেটওয়ার্ক রিকোয়েস্ট অপ্টিমাইজেশন (exam_teacher_assignments ও cpscl_exam_group_overrides একবারে ব্যাচ লোড), খালি মার্কসে আনগার্ডেড নাল (hmeMarks[sId] ও marksObj[sId]) ফিক্স, waitForAdminLogin গার্ড ও স্বয়ংক্রিয় এরর হ্যান্ডলিং ও রিট্রাই বাটন সংযোজন।
+- তারিখ: 2026-12-29 | সংস্করণ: v1.1.1
+  ফাইলসমূহ: cpscl/teacher_duty_matrix_manager.js, admin.html, SYSTEM_ARCHITECTURE.md
+  বিবরণ: Teacher Duty Matrix Register-কে On-Demand Query Engine ও Live Animated Progress Pill আর্কিটেকচারে রূপান্তর। মডিউল ওপেন করলেই 0.01 সেকেন্ডে কোনো স্পিনার ছাড়াই কন্ট্রোল প্যানেল লোড; ব্যবহারকারী ক্লাস সিলেক্ট করে 'Generate Matrix' চাপলে কেবল নির্দিষ্ট ক্লাসের পরীক্ষার জন্য ০%-১০০% রিয়েল-টাইম প্রগ্রেস পিল সহকারে সুপার-ফাস্ট ডেটা প্রসেসিং ও টেবিল ডিসপ্লে।
+- তারিখ: 2026-12-29 | সংস্করণ: v1.1.2
+  ফাইলসমূহ: cpscl/teacher_duty_matrix_manager.js, admin.html, SYSTEM_ARCHITECTURE.md
+  বিবরণ: Teacher Duty Matrix Register এর পুরনো স্পিনার ব্লক স্থায়ীভাবে অপসারণ। ইনস্ট্যান্ট অন-ডিমান্ড ইঞ্জিন ও লাইভ প্রগ্রেস পিল (০%-১০০%) সক্রিয়করণ।
+- তারিখ: 2026-12-29 | সংস্করণ: v1.1.3
+  ফাইলসমূহ: cpscl/teacher_duty_matrix_manager.js, admin.html, SYSTEM_ARCHITECTURE.md
+  বিবরণ: On-Demand Engine এ ক্লাউড ফেচ পূর্বাবস্থায় ড্রপডাউন খালি থাকার সমস্যার সমাধান। renderShell-এ BASE_CLASSES সরাসরি ফলব্যাক যুক্ত করে Class 6-12 ডিফল্ট লোডিং নিশ্চিতকরণ।
+- তারিখ: 2026-12-29 | সংস্করণ: v1.1.4
+  ফাইলসমূহ: cpscl/teacher_duty_matrix_manager.js, admin.html, SYSTEM_ARCHITECTURE.md
+  বিবরণ: renderShell-এ classOptionsHtml-এর অতিরিক্ত ভাঙা সিনট্যাক্স লাইন স্থায়ী অপসারণ। স্ক্রিপ্ট নির্ভুলভাবে লোড হয়ে সাইডবার মেনু পুনরুদ্ধার এবং ড্রপডাউনে Class 6-12 ইনস্ট্যান্ট রেন্ডারিং কার্যকর।

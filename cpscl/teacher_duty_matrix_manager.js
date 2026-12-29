@@ -1,4 +1,4 @@
-﻿/* ==========================================================================
+/* ==========================================================================
    MODULE  : CPSCL Academic ERP — Teacher Evaluation & Duty Matrix Register
    VERSION : 2.1
    PATH    : cpscl/teacher_duty_matrix_manager.js
@@ -734,7 +734,11 @@
         if (TDM_CACHE.loadingPromise && !forceRefresh) return TDM_CACHE.loadingPromise;
 
         TDM_CACHE.loadingPromise = (async () => {
-            const [teacherResults, assignmentsRaw, subjectsMasterRaw, ssc27Raw, allExRaw, stdRaw, shallowObj, dutyOverridesRaw] = await Promise.all([
+            if (typeof window.waitForAdminLogin === "function") {
+                try { await window.waitForAdminLogin(); } catch (_) {}
+            }
+
+            const [teacherResults, assignmentsRaw, subjectsMasterRaw, ssc27Raw, allExRaw, stdRaw, shallowObj, dutyOverridesRaw, allEtaRaw, allGroupOverridesRaw] = await Promise.all([
                 Promise.all(TEACHER_PATHS.map(p => getJSON(p))),
                 getJSON("teaching_assignments"),
                 getJSON("subjects_master"),
@@ -742,13 +746,13 @@
                 getJSON("cpscl_exams"),
                 getJSON("cpscl_students"),
                 getJSON("cpscl_exam_marks.json?shallow=true"),
-                getJSON("cpscl_duty_matrix_overrides")
+                getJSON("cpscl_duty_matrix_overrides"),
+                getJSON("exam_teacher_assignments"),
+                getJSON("cpscl_exam_group_overrides")
             ]);
 
-            // 1. Teachers directory (deduplicated across all 3 paths)
             const teacherById = new Map();
             const teacherIdByMobile = new Map();
-
             teacherResults.forEach(raw => {
                 asList(raw).forEach(t => {
                     if (!t || typeof t !== "object" || t.status === "Inactive") return;
@@ -756,13 +760,11 @@
                     if (!tid) return;
                     const tname = teacherNameOf(t);
                     const mob = teacherMobileOf(t);
-
                     const existing = teacherById.get(tid) || {};
                     const mergedSubs = Array.from(new Set([
                         ...(Array.isArray(existing.primary_subjects) ? existing.primary_subjects : []),
                         ...(Array.isArray(t.primary_subjects) ? t.primary_subjects : [])
                     ]));
-
                     teacherById.set(tid, {
                         ...existing,
                         ...t,
@@ -779,7 +781,6 @@
             TDM_CACHE.allTeachers = Array.from(teacherById.values());
             TDM_CACHE.assignments = (assignmentsRaw && typeof assignmentsRaw === "object") ? assignmentsRaw : {};
 
-            // 2. Subject master list
             const smList = [];
             if (window.CPSCL_MASTER && Array.isArray(window.CPSCL_MASTER.SUBJECTS)) {
                 window.CPSCL_MASTER.SUBJECTS.forEach(s => smList.push({ key: s.key, name: s.name, code: s.code, order: s.order || 99 }));
@@ -793,7 +794,6 @@
             }
             TDM_CACHE.subjectsMaster = smList;
 
-            // 3. Merge ALL exams from both cpscl_exams & cpscl_ssc27_exams (No limit, no status/date filter!)
             const exMap = new Map();
             asList(allExRaw).forEach(ex => {
                 if (!ex || typeof ex !== "object" || ex.deleted === true) return;
@@ -809,38 +809,38 @@
                 exMap.set(eid, { ...prev, ...ex, id: eid, _fromSsc27: true });
             });
             TDM_CACHE.rawExams = Array.from(exMap.values());
-
-            // 4. Students, shallow marks index & manual duty matrix overrides
             TDM_CACHE.rawStudents = asList(stdRaw);
             TDM_CACHE.shallowMarksKeys = (shallowObj && typeof shallowObj === "object") ? Object.keys(shallowObj) : [];
 
             const dutyOvMap = new Map();
             if (dutyOverridesRaw && typeof dutyOverridesRaw === "object") {
                 Object.entries(dutyOverridesRaw).forEach(([exKey, exOverrides]) => {
-                    if (exOverrides && typeof exOverrides === "object") {
-                        dutyOvMap.set(exKey, exOverrides);
-                    }
+                    if (exOverrides && typeof exOverrides === "object") dutyOvMap.set(exKey, exOverrides);
                 });
             }
             TDM_CACHE.dutyOverridesByExamId = dutyOvMap;
 
-            // 5. Discover dynamic class list (base classes + any discovered in exams/students)
+            if (allEtaRaw && typeof allEtaRaw === "object") {
+                Object.entries(allEtaRaw).forEach(([eid, edata]) => {
+                    if (edata) TDM_CACHE.etaByExamId.set(eid, edata);
+                });
+            }
+            if (allGroupOverridesRaw && typeof allGroupOverridesRaw === "object") {
+                Object.entries(allGroupOverridesRaw).forEach(([eid, odata]) => {
+                    if (odata) TDM_CACHE.overridesByExamId.set(eid, odata);
+                });
+            }
+
             const classMap = new Map();
             BASE_CLASSES.forEach(c => classMap.set(c.key, { ...c, examCount: 0 }));
-
             TDM_CACHE.rawStudents.forEach(st => {
                 const info = studentClassInfo(st);
-                if (info && !classMap.has(info.key)) {
-                    classMap.set(info.key, { ...info, examCount: 0 });
-                }
+                if (info && !classMap.has(info.key)) classMap.set(info.key, { ...info, examCount: 0 });
             });
-
             TDM_CACHE.rawExams.forEach(ex => {
                 const info = examClassInfo(ex);
                 if (!info) return;
-                if (!classMap.has(info.key)) {
-                    classMap.set(info.key, { ...info, examCount: 0 });
-                }
+                if (!classMap.has(info.key)) classMap.set(info.key, { ...info, examCount: 0 });
                 classMap.get(info.key).examCount += 1;
             });
 
@@ -849,7 +849,7 @@
                 return a.label.localeCompare(b.label);
             });
 
-            if (!TDM_CACHE.selectedClassKey || !classMap.has(TDM_CACHE.selectedClassKey)) {
+            if (!TDM_CACHE.selectedClassKey) {
                 const sscClass = TDM_CACHE.classOptions.find(c => c.key === "class_10" && c.examCount > 0);
                 const firstWithExams = TDM_CACHE.classOptions.find(c => c.examCount > 0);
                 TDM_CACHE.selectedClassKey = (sscClass || firstWithExams || TDM_CACHE.classOptions[0] || { key: "class_10" }).key;
@@ -1260,7 +1260,7 @@
     /* -----------------------------------------------------------------------
        PER-CLASS MATRIX BUILDER (Cached per classKey in TDM_CACHE)
     ----------------------------------------------------------------------- */
-    async function buildClassMatrix(classKey) {
+    async function buildClassMatrix(classKey, onProgress = null) {
         if (TDM_CACHE.classMatrixCache.has(classKey)) {
             return TDM_CACHE.classMatrixCache.get(classKey);
         }
@@ -1279,16 +1279,18 @@
         const missingEta = classExams.filter(ex => !TDM_CACHE.etaByExamId.has(ex.id));
         const missingOv = classExams.filter(ex => !TDM_CACHE.overridesByExamId.has(ex.id));
 
-        await Promise.all([
-            Promise.all(missingEta.map(async ex => {
-                const data = await getJSON(`exam_teacher_assignments/${encodeURIComponent(ex.id)}.json`);
-                TDM_CACHE.etaByExamId.set(ex.id, data || null);
-            })),
-            Promise.all(missingOv.map(async ex => {
-                const data = await getJSON(`cpscl_exam_group_overrides/${encodeURIComponent(ex.id)}.json`);
-                TDM_CACHE.overridesByExamId.set(ex.id, (data && typeof data === "object") ? data : {});
-            }))
-        ]);
+        if (missingEta.length > 0 || missingOv.length > 0) {
+            await Promise.all([
+                Promise.all(missingEta.map(async ex => {
+                    const data = await getJSON(`exam_teacher_assignments/${encodeURIComponent(ex.id)}.json`);
+                    TDM_CACHE.etaByExamId.set(ex.id, data || null);
+                })),
+                Promise.all(missingOv.map(async ex => {
+                    const data = await getJSON(`cpscl_exam_group_overrides/${encodeURIComponent(ex.id)}.json`);
+                    TDM_CACHE.overridesByExamId.set(ex.id, (data && typeof data === "object") ? data : {});
+                }))
+            ]);
+        }
 
         const teacherGroupMap = new Map(); // teacherKey -> { key, id, name, columnsMap: Map }
         const rows = [];
@@ -1345,7 +1347,10 @@
             return tg.columnsMap.get(colKey);
         }
 
+        let examIndex = 0;
         for (const exam of classExams) {
+            examIndex++;
+            if (typeof onProgress === 'function') { onProgress(examIndex, classExams.length, exam.name || exam.id); }
             const examId = exam.id;
             const rawDate = exam.date || exam.exam_date || exam.createdAt || "";
             const isoDate = formatIsoDate(rawDate);
@@ -1477,7 +1482,7 @@
                             });
                         }
                         if (!hasHme) {
-                            const hmeMarks = await getSubjectMarks(examId, "Hindu Religion & Moral Education");
+                            const hmeMarks = (await getSubjectMarks(examId, "Hindu Religion & Moral Education")) || {};
                             const hinduIds = classStudents
                                 .filter(s => {
                                     const r = norm(s.religion);
@@ -1485,10 +1490,12 @@
                                 })
                                 .map(studentIdOf)
                                 .filter(Boolean);
-                            const hasHinduMarks = hinduIds.some(sId => isMarkSubmitted(hmeMarks[sId]));
+                            const hasHinduMarks = hinduIds.some(sId => isMarkSubmitted(hmeMarks ? hmeMarks[sId] : null));
                             if (hasHinduMarks) {
                                 const anil = findTeacherByCanonicalName("Anil Chandra Barman");
-                                addDuty("Hindu Religion & Moral Education", "All Groups", anil.id, anil.name);
+                                if (anil && anil.id) {
+                                    addDuty("Hindu Religion & Moral Education", "All Groups", anil.id, anil.name);
+                                }
                             }
                         }
                         continue;
@@ -1526,7 +1533,7 @@
             // is a single combined section and is capped/deduplicated at 1 duty per exam.
             const evaluatedSlots = await Promise.all(duties.map(async duty => {
                 const colMeta = getColumnMeta(duty.tInfo, duty.subject);
-                const marksObj = await getSubjectMarks(examId, duty.subject);
+                const marksObj = (await getSubjectMarks(examId, duty.subject)) || {};
 
                 const { ids: groupStudentIds, usedOverrides, expectedSize } = buildGroupCandidates(
                     duty.group,
@@ -1539,9 +1546,9 @@
                 let marksSubmitted = 0;
                 if (groupStudentIds.length > 0) {
                     groupStudentIds.forEach(sId => {
-                        if (isMarkSubmitted(marksObj[sId])) marksSubmitted++;
+                        if (isMarkSubmitted(marksObj ? marksObj[sId] : null)) marksSubmitted++;
                     });
-                } else if (classStudents.length === 0) {
+                } else if (classStudents.length === 0 && marksObj && typeof marksObj === "object") {
                     // Fallback when cpscl_students has no rows for this class yet
                     Object.values(marksObj).forEach(rec => {
                         if (isMarkSubmitted(rec)) marksSubmitted++;
@@ -1718,12 +1725,123 @@
         return hit ? hit.label : "Selected Class";
     }
 
+    function getSelectedClassLabel() {
+        const key = TDM_CACHE.selectedClassKey || "class_10";
+        const hit = (TDM_CACHE.classOptions || []).find(c => c.key === key)
+                 || BASE_CLASSES.find(c => c.key === key);
+        return hit ? hit.label : (key || "Selected Class");
+    }
+
+    window.tdmShowEngineReady = function () {
+        const container = document.getElementById("tdm-matrix-container");
+        const metricsEl = document.getElementById("tdm-metrics-bar");
+        const badgeEl = document.getElementById("tdm-summary-badge");
+
+        if (metricsEl) metricsEl.innerHTML = "";
+        if (badgeEl) badgeEl.textContent = "Engine Ready";
+
+        if (container) {
+            container.innerHTML = `
+            <div class="tdm-card" style="padding:56px 24px; text-align:center; color:#64748b; margin-top:14px;">
+                <div style="width:62px; height:62px; border-radius:50%; background:#ecfdf5; color:#059669; display:inline-flex; align-items:center; justify-content:center; font-size:1.6rem; margin-bottom:14px; box-shadow:0 2px 8px rgba(5,150,105,0.15);">
+                    <i class="fa-solid fa-sliders"></i>
+                </div>
+                <div style="font-weight:800; font-size:1.15rem; color:#0f172a; margin-bottom:6px;">Duty Matrix Query Engine Ready</div>
+                <div style="font-size:.85rem; max-width:540px; margin:0 auto 20px;">
+                    Select your target class above and click <strong>Generate Matrix</strong>. The system will evaluate records for this specific class with real-time progress.
+                </div>
+                <button type="button" class="tdm-btn" style="background:#059669; color:#ffffff; font-weight:800; border:none; padding:10px 28px; border-radius:50px; display:inline-flex; align-items:center; gap:8px; cursor:pointer; box-shadow:0 3px 10px rgba(5,150,105,0.25);" onclick="window.tdmGenerateMatrix(false)">
+                    <i class="fa-solid fa-bolt"></i> Generate Matrix Now
+                </button>
+            </div>`;
+        }
+    };
+
+    window.tdmGenerateMatrix = async function (forceRecompute = false) {
+        const classSelect = document.getElementById("tdm-filter-class");
+        const classKey = classSelect ? classSelect.value : (TDM_CACHE.selectedClassKey || "class_10");
+        TDM_CACHE.selectedClassKey = classKey;
+
+        if (forceRecompute) {
+            TDM_CACHE.classMatrixCache.delete(classKey);
+        }
+
+        const container = document.getElementById("tdm-matrix-container");
+        const metricsEl = document.getElementById("tdm-metrics-bar");
+        const badgeEl = document.getElementById("tdm-summary-badge");
+
+        if (metricsEl) metricsEl.innerHTML = "";
+        if (badgeEl) badgeEl.textContent = "Analyzing Records...";
+
+        if (container) {
+            container.innerHTML = `
+            <div class="tdm-card" style="padding:48px 24px; text-align:center; max-width:640px; margin:28px auto;">
+                <div style="display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:12px;">
+                    <i class="fa-solid fa-bolt fa-fade" style="font-size:1.5rem; color:#059669;"></i>
+                    <h3 style="margin:0; font-size:1.15rem; font-weight:800; color:#0f172a;">Building Duty Matrix for ${esc(getSelectedClassLabel())}</h3>
+                </div>
+                <div style="font-size:.84rem; color:#64748b; margin-bottom:20px;">
+                    Evaluating exams and duty records for this selected class.
+                </div>
+
+                <!-- Animated Progress Pill -->
+                <div style="position:relative; width:100%; height:16px; background:#e2e8f0; border-radius:999px; overflow:hidden; box-shadow:inset 0 1px 3px rgba(0,0,0,0.08); margin-bottom:14px;">
+                    <div id="tdm-progress-fill" style="width:5%; height:100%; background:linear-gradient(90deg, #059669, #10b981); border-radius:999px; transition:width 0.25s ease-out;"></div>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; align-items:center; font-size:.82rem; font-weight:700; color:#334155; padding:0 4px;">
+                    <span id="tdm-progress-label"><i class="fa-solid fa-spinner fa-spin" style="margin-right:6px; color:#059669;"></i> Initializing Cloud Bridge...</span>
+                    <span id="tdm-progress-pct" style="color:#059669;">5%</span>
+                </div>
+            </div>`;
+        }
+
+        const updateProgress = (done, total, examName) => {
+            const pct = Math.min(100, Math.round((done / Math.max(1, total)) * 100));
+            const fillEl = document.getElementById("tdm-progress-fill");
+            const labelEl = document.getElementById("tdm-progress-label");
+            const pctEl = document.getElementById("tdm-progress-pct");
+
+            if (fillEl) fillEl.style.width = `${pct}%`;
+            if (pctEl) pctEl.innerText = `${pct}%`;
+            if (labelEl) {
+                labelEl.innerHTML = `<i class="fa-solid fa-spinner fa-spin" style="margin-right:6px; color:#059669;"></i> Evaluating Exam ${done} of ${total}: <span style="color:#0f172a; font-weight:800;">${esc(examName || "")}</span>`;
+            }
+        };
+
+        try {
+            await loadBaseCloudData();
+            await buildClassMatrix(classKey, updateProgress);
+            window.tdmApplyFilters();
+        } catch (err) {
+            console.error("[CPSCL][TDM] Generate Matrix Failed:", err);
+            if (container) {
+                container.innerHTML = `
+                <div class="tdm-card" style="padding:40px 24px; text-align:center;">
+                    <i class="fa-solid fa-triangle-exclamation" style="font-size:2rem; color:#ef4444; margin-bottom:12px;"></i>
+                    <div style="font-weight:800; font-size:1.1rem; color:#0f172a;">Matrix Generation Interrupted</div>
+                    <div style="font-size:0.85rem; color:#64748b; margin:8px auto 18px; max-width:500px;">
+                        ${(err && err.message) ? err.message : "An error occurred while analyzing matrix records."}
+                    </div>
+                    <button type="button" class="tdm-btn refresh" style="background:#059669; color:#fff; border:none; padding:8px 22px; border-radius:50px; cursor:pointer; font-weight:700;" onclick="window.tdmGenerateMatrix(true)">
+                        <i class="fa-solid fa-arrows-rotate"></i> Retry Generation
+                    </button>
+                </div>`;
+            }
+        }
+    };
+
     function renderShell() {
         const view = document.getElementById("cpscl-tdm-main-view");
         if (!view) return;
 
-        const classOptionsHtml = TDM_CACHE.classOptions.map(c =>
-            `<option value="${esc(c.key)}" ${c.key === TDM_CACHE.selectedClassKey ? "selected" : ""}>${esc(c.label)}${c.examCount ? ` (${c.examCount})` : ""}</option>`
+        const classList = (TDM_CACHE.classOptions && TDM_CACHE.classOptions.length > 0)
+            ? TDM_CACHE.classOptions
+            : BASE_CLASSES;
+        const selectedKey = TDM_CACHE.selectedClassKey || "class_10";
+
+        const classOptionsHtml = classList.map(c =>
+            `<option value="${esc(c.key)}" ${c.key === selectedKey ? "selected" : ""}>${esc(c.label)}${c.examCount ? ` (${c.examCount})` : ""}</option>`
         ).join("");
 
         const syncTimeStr = TDM_CACHE.fetchedAt
@@ -1750,6 +1868,12 @@
                             <select id="tdm-filter-class" class="tdm-ctl" onchange="window.tdmOnClassChange(this.value)">
                                 ${classOptionsHtml}
                             </select>
+                        </div>
+                        <div class="tdm-field" style="min-width:auto;">
+                            <label style="visibility:hidden;">Generate</label>
+                            <button type="button" class="tdm-btn" style="background:#059669; color:#ffffff; font-weight:800; border:none; padding:0 22px; height:38px; border-radius:50px; display:inline-flex; align-items:center; gap:8px; cursor:pointer; box-shadow:0 2px 6px rgba(5,150,105,0.25);" onclick="window.tdmGenerateMatrix(false)">
+                                <i class="fa-solid fa-bolt"></i> Generate Matrix
+                            </button>
                         </div>
                         <div class="tdm-field" style="min-width:auto;">
                             <label style="visibility:hidden;">Actions</label>
@@ -2307,16 +2431,6 @@
         }
         view.classList.add("active");
 
-        // Instant zero-spinner render if cached in memory and not forceRefresh
-        if (TDM_CACHE.loaded && !forceRefresh) {
-            if (!document.getElementById("tdm-filter-class")) {
-                await buildClassMatrix(TDM_CACHE.selectedClassKey);
-                renderShell();
-                window.tdmApplyFilters();
-            }
-            return;
-        }
-
         if (forceRefresh) {
             isEditMode = false;
             pendingEdits.clear();
@@ -2329,19 +2443,13 @@
             TDM_CACHE.classMatrixCache.clear();
         }
 
-        view.innerHTML = `
-        <div class="tdm-wrap">
-            <div class="tdm-card" style="padding:56px 24px;text-align:center;color:#64748b;">
-                <i class="fa-solid fa-circle-notch fa-spin" style="font-size:1.7rem;color:#2563eb;"></i>
-                <div style="margin-top:12px;font-weight:800;color:#0f172a;">Building Teacher Duty Matrix Register…</div>
-                <div style="font-size:.82rem;margin-top:4px;opacity:.8;">Loading classes, exams, faculty directory, group assignments, and evaluation records from Cloud.</div>
-            </div>
-        </div>`;
-
-        await loadBaseCloudData(forceRefresh);
-        await buildClassMatrix(TDM_CACHE.selectedClassKey);
+        // ইনস্ট্যান্ট জিরো-ওয়েট রেন্ডার (কোনো স্পিনার নেই!)
         renderShell();
-        window.tdmApplyFilters();
+        if (TDM_CACHE.classMatrixCache.has(TDM_CACHE.selectedClassKey)) {
+            window.tdmApplyFilters();
+        } else {
+            window.tdmShowEngineReady();
+        }
     };
 
     /* -----------------------------------------------------------------------
