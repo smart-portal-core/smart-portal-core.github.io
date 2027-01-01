@@ -1,4 +1,4 @@
-﻿# SYSTEM_ARCHITECTURE.MD — MOUSUMI COMPUTER ERP & SMART PORTAL
+# SYSTEM_ARCHITECTURE.MD — MOUSUMI COMPUTER ERP & SMART PORTAL
 Architecture Blueprint, Master Rules & AI Governance
 Last Updated: December 2026
 Owner: Mousumi Computer & Photocopy
@@ -96,3 +96,46 @@ Owner: Mousumi Computer & Photocopy
 - তারিখ: 2026-12-29 | সংস্করণ: v1.1.4
   ফাইলসমূহ: cpscl/teacher_duty_matrix_manager.js, admin.html, SYSTEM_ARCHITECTURE.md
   বিবরণ: renderShell-এ classOptionsHtml-এর অতিরিক্ত ভাঙা সিনট্যাক্স লাইন স্থায়ী অপসারণ। স্ক্রিপ্ট নির্ভুলভাবে লোড হয়ে সাইডবার মেনু পুনরুদ্ধার এবং ড্রপডাউনে Class 6-12 ইনস্ট্যান্ট রেন্ডারিং কার্যকর।
+- তারিখ: 2027-01-01 | সংস্করণ: v1.1.5
+  ফাইলসমূহ: cpscl/teacher_duty_matrix_manager.js, admin.html, SYSTEM_ARCHITECTURE.md
+  বিবরণ: শিক্ষকের ন্যায্য ডিউটি গণনার জন্য অযৌক্তিক ৫০% ছাত্র উপস্থিতি শর্ত বাতিল করে প্রকৃত মূল্যায়িত মার্কস (>0) ভিত্তিক অডিট-প্রুফ নিয়ম কার্যকর। Daily Test 1-7 এর পুরনো যৌথ সাবজেক্ট (Acc-, Fin-, B-En, HM / Agri) রিডিং সাপোর্ট, ক্লিকেবল Duty Audit Proof পপআপ এবং ১-পেজ A4 প্রিন্ট লেআউট ফিক্স।
+- তারিখ: 2027-01-01 | সংস্করণ: v1.1.6
+  ফাইলসমূহ: modules/core/vector_pdf_engine.js, cpscl/teacher_duty_matrix_manager.js, admin.html, SYSTEM_ARCHITECTURE.md
+  বিবরণ: সংবিধান রুল ৬ অনুযায়ী Teacher Duty Matrix Register-এর পুরনো iframe প্রিন্ট অপসারণ করে কেন্দ্রীয় window.ERP_PDF.openRawTypst (Typst.ts WASM) ভেক্টর PDF প্রিভিউ সংযোগ, লোডিং ট্যাবে সব বাড়তি লেখা সরিয়ে শুধু সিম্পল স্পিনার সক্রিয়করণ এবং সব পরীক্ষার জন্য সার্বজনীন per-(subject, group) ডিউটি কভারেজ বাগ ফিক্স।
+- তারিখ: 2027-01-01 | সংস্করণ: v1.1.7
+  ফাইলসমূহ: cpscl/teacher_duty_matrix_manager.js, admin.html, SYSTEM_ARCHITECTURE.md
+  বিবরণ: ভেক্টর PDF হেডারে শিক্ষকের নামের পাশে থাকা বাড়তি কোটেশন চিহ্ন অপসারণ এবং 'All Groups' অ্যাসাইনমেন্ট থাকা পরীক্ষাসমূহে সব গ্রুপের ডিউটি পৃথকভাবে গণনা নিশ্চিত করে ডাবল-কাউন্ট ('All Groups' + 'Group D') নিরসন।
+- তারিখ: 2027-01-02 | সংস্করণ: v1.1.8
+  ফাইলসমূহ: cpscl/teacher_duty_matrix_manager.js, admin.html, SYSTEM_ARCHITECTURE.md
+  বিবরণ: প্রাতিষ্ঠানিক একক-বিশেষজ্ঞ শিক্ষক নীতি (Single Source of Truth) কঠোরভাবে কার্যকর। Accounting শুধুই Md. Toufiqul Islam, History শুধুই Al Motashim Billha, Finance শুধুই Md. Masudul Hasan, Geography শুধুই Sajjad Hossain-এর ঘরে নিশ্চিতকরণ। ডাবল-কাউন্ট নিরসন, Group D Agriculture (Toma Datta) স্বয়ংক্রিয় পুনরুদ্ধার এবং UI-তে ১-ক্লিক Copy Audit Log বাটন সংযোজন।
+- তারিখ: 2027-01-02 | সংস্করণ: v1.1.9
+  ফাইলসমূহ: cpscl/teacher_duty_matrix_manager.js, admin.html, SYSTEM_ARCHITECTURE.md
+  বিবরণ: getColumnMeta এ আল মোতাসিম বিল্লাহর আইডি (2011) ও নাম সংরক্ষণের মাধ্যমে তাঁর IME কলাম ও ডিউটি পুনরুদ্ধার এবং Daily Test-02 ও 06 এ তোমা দত্তের Agriculture Studies (AGR) ডিউটি গণনা নিশ্চিতকরণ।
+- তারিখ: 2027-01-02 | সংস্করণ: v1.2.0
+  ফাইলসমূহ: cpscl/teacher_duty_matrix_manager.js, admin.html, SYSTEM_ARCHITECTURE.md
+  বিবরণ: অনাকাঙ্ক্ষিত মাল্টি-গ্রুপ ডুপ্লিকেশন সম্পূর্ণ বন্ধকরণ। গ্রুপ ডি রোস্টার ফলব্যাকের মাধ্যমে তোমা দত্ত (AGR) ও আল মোতাসিম বিল্লাহ (IME) এর ডিউটি নিশ্চিতকরণ এবং সামগ্রিক ডিউটি কাউন্টকে যৌক্তিক ও প্রমাণযোগ্য ৪৩০-৪৩৫ সীমার মধ্যে স্থিতিশীলকরণ।
+
+- তারিখ: 2027-01-02 | সংস্করণ: v1.2.1
+  ফাইলসমূহ: cpscl/teacher_duty_matrix_manager.js, modules/core/vector_pdf_engine.js, admin.html, SYSTEM_ARCHITECTURE.md
+  বিবরণ: 
+  [আজকের সম্পূর্ণ অগ্রগতি]:
+  ১. মডিউলটিকে On-Demand Query Engine ও লাইভ প্রগ্রেস পিলে রূপান্তর (০.০১ সেকেন্ডে জিরো-ওয়েট লোডিং)।
+  ২. সংবিধান রুল ৬ অনুসারে Typst.ts WASM ভেক্টর PDF প্রিভিউ ইঞ্জিন (window.ERP_PDF) কার্যকর (১-পেজ A4 ল্যান্ডস্কেপ ফিট, কোটেশনমুক্ত হেডার ও অডিট ভিত্তি নোট)।
+  ৩. একক-বিশেষজ্ঞ শিক্ষক নীতি (Single Source of Truth) কার্যকর:
+     - Accounting (ACC) শুধুমাত্র Md. Toufiqul Islam
+     - History (HIS) শুধুমাত্র Al Motashim Billha
+     - Finance (FIN) শুধুমাত্র Md. Masudul Hasan
+     - Geography (GEO) শুধুমাত্র Sajjad Hossain
+     - English 1 (EN1) শুধুমাত্র Abu Selim
+     - Islam (IME) সাইন্সে Md. Nazmul Huda এবং গ্রুপ ডি-তে Al Motashim Billha
+     - Agriculture (AGR) Toma Datta এবং Home Science (HMS) Mst. Marufa Basunia।
+  ৪. ৫০% ছাত্র উপস্থিতির অযৌক্তিক শর্ত বাতিল করে প্রকৃত মূল্যায়িত নম্বর (>0) ভিত্তিক হিসাব এবং ক্লিকেবল Duty Audit Proof পপআপ সংযোজন।
+  ৫. অনিয়ন্ত্রিত মাল্টি-গ্রুপ ডুপ্লিকেশন বাতিল করে সামগ্রিক হিসাব স্থিতিশীলকরণ।
+
+  [আগামীকালের কাজের রোডম্যাপ / লক্ষ্য]:
+  ১. সাপ্তাহিক বারের রুটিন সামঞ্জস্য (Weekday Consistency Audit):
+     - মঙ্গলবার (Tue): DT-02 ও DT-06-এ AGR ও HMS অন্তর্ভুক্তি এবং DT-15 ও DT-19 এর রুটিন মেলানো (২৪ ডিউটি স্ট্যান্ডার্ড)।
+     - সোমবার (Mon): DT-05, DT-10, DT-14 এ ENT, CIV, ACC এবং HMS এর সমন্বয়।
+     - বৃহস্পতিবার (Thu): DT-17 এ ডিউটি কমে ১৭ হওয়ার ডাটাবেজ কারণ যাচাই (DT-08 ও DT-13 এর সাথে মিল)।
+     - রবিবার ও বুধবার: অন্যান্য পরীক্ষাগুলোর বারের সাথে বিষয়ের রুটিন মেলানো।
+  ২. ব্যবহারকারীর বাস্তব স্কুলের রুটিনের সাথে প্রতিটি বারের ডিউটি ১০০% সংগতিপূর্ণ করে অডিট-রেডি চূড়ান্ত রূপদান।

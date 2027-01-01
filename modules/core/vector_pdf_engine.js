@@ -53,26 +53,15 @@
                     <html>
                     <head>
                         <meta charset="UTF-8">
-                        <title>${String(docTitle || 'Generating PDF...').replace(/</g, '&lt;')}</title>
+                        <title>${String(docTitle || 'PDF Preview').replace(/</g, '&lt;')}</title>
                         <style>
-                            body { margin:0; height:100vh; display:flex; align-items:center; justify-content:center;
-                                   font-family:'Segoe UI',Arial,sans-serif; background:#f8fafc; color:#0f172a; }
-                            .box { text-align:center; background:#fff; padding:32px 40px; border-radius:16px;
-                                   border:1px solid #e2e8f0; box-shadow:0 10px 30px rgba(15,23,42,0.06); }
-                            .spin { width:38px; height:38px; border:4px solid #d1fae5; border-top-color:#059669;
-                                    border-radius:50%; animation:sp 0.8s linear infinite; margin:0 auto 14px auto; }
+                            body { margin:0; height:100vh; display:flex; align-items:center; justify-content:center; background:#f8fafc; }
+                            .spin { width:44px; height:44px; border:4px solid #d1fae5; border-top-color:#059669;
+                                    border-radius:50%; animation:sp 0.8s linear infinite; }
                             @keyframes sp { to { transform:rotate(360deg); } }
-                            h3 { margin:0 0 6px 0; font-size:1.05rem; color:#047857; }
-                            p { margin:0; font-size:0.86rem; color:#64748b; }
                         </style>
                     </head>
-                    <body>
-                        <div class="box">
-                            <div class="spin"></div>
-                            <h3>Generating Official Vector PDF...</h3>
-                            <p>Loading Tiro Bangla vector font.</p>
-                        </div>
-                    </body>
+                    <body><div class="spin"></div></body>
                     </html>
                 `);
                 win.document.close();
@@ -84,7 +73,7 @@
     async function openRawTypst(typstCode, docTitle) {
         const previewTab = openLoadingPreviewTab(docTitle || 'PDF Preview');
         try {
-            if (typeof window.showLoader === 'function') window.showLoader('Preparing Vector PDF...');
+            // Clean spinner-only preview tab active
             const typst = await getTypstCompiler();
             const pdfBytes = await typst.pdf({ mainContent: typstCode });
             const blob = new Blob([pdfBytes], { type: 'application/pdf' });
